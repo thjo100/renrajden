@@ -300,16 +300,16 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Seedningsvägen */
 .path { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
-@media (min-width: 900px) { .path { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .path { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .path li { position: relative; padding: 0 0 1.75rem 3.75rem; counter-increment: step; }
-@media (min-width: 900px) { .path li { padding: 3.75rem 1.25rem 0 0; } }
+@media (min-width: 1000px) { .path li { padding: 3.75rem 1.25rem 0 0; } }
 .path li::before {
   content: counter(step); position: absolute; left: 0; top: 0; width: 2.75rem; height: 2.75rem; border-radius: 50%;
   display: grid; place-items: center; background: var(--surface); color: var(--red-text);
   border: 3px solid var(--red); font: 900 1.375rem/1 var(--f-display); z-index: 1;
 }
 .path li::after { content: ""; position: absolute; left: calc(1.375rem - 4px); top: 2.75rem; bottom: 0; width: 8px; border-inline: 2px solid var(--line); }
-@media (min-width: 900px) { .path li::after { left: 2.75rem; right: 0; top: calc(1.375rem - 4px); bottom: auto; width: auto; height: 8px; border-inline: 0; border-block: 2px solid var(--line); } }
+@media (min-width: 1000px) { .path li::after { left: 2.75rem; right: 0; top: calc(1.375rem - 4px); bottom: auto; width: auto; height: 8px; border-inline: 0; border-block: 2px solid var(--line); } }
 .path li:last-child::after { display: none; }
 .path h3 { font-size: var(--s-lg); margin-bottom: .375rem; }
 .path p { font-size: var(--s-sm); color: var(--muted); }
