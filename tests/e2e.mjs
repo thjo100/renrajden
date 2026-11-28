@@ -427,6 +427,7 @@ await step("admin laddar upp två bilder och en film, med år och text", async (
   assert(film && film.category === "filmer" && film.file.endsWith("film.webm") && film.duration > 1.5 && film.width === 320, "filmen sparades fel");
   for (const m of up) for (const path of [m.file, m.thumb]) assert((await stored(path)) === 200, "filen finns inte i Storage: " + path);
   assert((await page.getAttribute('.galleri-chip:has-text("Alla")', "aria-pressed")) === "true", "galleriet visar inte alla efter uppladdningen");
+  if (await page.locator("#galleri-mer").isVisible()) await page.click("#galleri-mer"); // filmen kan ligga efter de åtta första
   assert((await page.locator(`#galleri li[data-media-id="${film.id}"] .galleri-play`).textContent()).includes("0:02"), "filmkortet saknar längden");
   await page.locator("#bilder").screenshot({ path: `${OUT}/bilder-admin.png` });
 });
