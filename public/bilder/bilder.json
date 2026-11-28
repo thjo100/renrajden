@@ -304,5 +304,194 @@
   "titel": "Höjdprofil",
   "b": 2225,
   "h": 541
+ },
+ {
+  "fil": "/bilder/foton/2015-renrajden-2015.jpg",
+  "mini": "/bilder/mini/foton/2015-renrajden-2015.jpg",
+  "kategori": "foton",
+  "ar": 2015,
+  "titel": "Renrajden 2015",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2015-akare-i-startfaltet.jpg",
+  "mini": "/bilder/mini/foton/2015-akare-i-startfaltet.jpg",
+  "kategori": "foton",
+  "ar": 2015,
+  "titel": "Åkare i startfältet",
+  "b": 1536,
+  "h": 2048
+ },
+ {
+  "fil": "/bilder/foton/2015-startfaltet.jpg",
+  "mini": "/bilder/mini/foton/2015-startfaltet.jpg",
+  "kategori": "foton",
+  "ar": 2015,
+  "titel": "Startfältet",
+  "b": 1920,
+  "h": 1080
+ },
+ {
+  "fil": "/bilder/banor/2015-banan-2015-kartan.png",
+  "mini": "/bilder/mini/banor/2015-banan-2015-kartan.jpg",
+  "kategori": "banor",
+  "ar": 2015,
+  "titel": "Banan 2015, kartan",
+  "b": 997,
+  "h": 757
+ },
+ {
+  "fil": "/bilder/foton/2015-akare-fore-starten.jpg",
+  "mini": "/bilder/mini/foton/2015-akare-fore-starten.jpg",
+  "kategori": "foton",
+  "ar": 2015,
+  "titel": "Åkare före starten",
+  "b": 1536,
+  "h": 2048
+ },
+ {
+  "fil": "/bilder/foton/2015-tidningsklipp-en-liten-northug.jpg",
+  "mini": "/bilder/mini/foton/2015-tidningsklipp-en-liten-northug.jpg",
+  "kategori": "foton",
+  "ar": 2015,
+  "titel": "Tidningsklipp: ”En liten Northug”",
+  "b": 1536,
+  "h": 2048
+ },
+ {
+  "fil": "/bilder/foton/2015-tidningsklipp-spannande-spurtduell-avgjorde-renrajden.jpg",
+  "mini": "/bilder/mini/foton/2015-tidningsklipp-spannande-spurtduell-avgjorde-renrajden.jpg",
+  "kategori": "foton",
+  "ar": 2015,
+  "titel": "Tidningsklipp: ”Spännande spurtduell avgjorde Renrajden”",
+  "b": 1536,
+  "h": 2048
+ },
+ {
+  "fil": "/bilder/foton/2016-spararbete-i-morkret.jpg",
+  "mini": "/bilder/mini/foton/2016-spararbete-i-morkret.jpg",
+  "kategori": "foton",
+  "ar": 2016,
+  "titel": "Spårarbete i mörkret",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2016-sparet-i-kvallsljus.jpg",
+  "mini": "/bilder/mini/foton/2016-sparet-i-kvallsljus.jpg",
+  "kategori": "foton",
+  "ar": 2016,
+  "titel": "Spåret i kvällsljus",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2016-pallen.jpg",
+  "mini": "/bilder/mini/foton/2016-pallen.jpg",
+  "kategori": "foton",
+  "ar": 2016,
+  "titel": "Pallen",
+  "b": 1200,
+  "h": 1600
+ },
+ {
+  "fil": "/bilder/foton/2017-spar-i-vinterljus.jpg",
+  "mini": "/bilder/mini/foton/2017-spar-i-vinterljus.jpg",
+  "kategori": "foton",
+  "ar": 2017,
+  "titel": "Spår i vinterljus",
+  "b": 1920,
+  "h": 1080
+ },
+ {
+  "fil": "/bilder/foton/2017-valla.jpg",
+  "mini": "/bilder/mini/foton/2017-valla.jpg",
+  "kategori": "foton",
+  "ar": 2017,
+  "titel": "Valla",
+  "b": 1080,
+  "h": 1920
+ },
+ {
+  "fil": "/bilder/foton/2018-startomradet.jpg",
+  "mini": "/bilder/mini/foton/2018-startomradet.jpg",
+  "kategori": "foton",
+  "ar": 2018,
+  "titel": "Startområdet",
+  "b": 1920,
+  "h": 1080
+ },
+ {
+  "fil": "/bilder/foton/2018-prisutdelning.jpg",
+  "mini": "/bilder/mini/foton/2018-prisutdelning.jpg",
+  "kategori": "foton",
+  "ar": 2018,
+  "titel": "Prisutdelning",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2022-startgrupper-skarmbild.jpg",
+  "mini": "/bilder/mini/foton/2022-startgrupper-skarmbild.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Startgrupper, skärmbild",
+  "b": 750,
+  "h": 1334
+ },
+ {
+  "fil": "/bilder/foton/2022-akare-i-sparet.jpg",
+  "mini": "/bilder/mini/foton/2022-akare-i-sparet.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Åkare i spåret",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2022-akare-vid-sparkartan.jpg",
+  "mini": "/bilder/mini/foton/2022-akare-vid-sparkartan.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Åkare vid spårkartan",
+  "b": 1536,
+  "h": 2048
+ },
+ {
+  "fil": "/bilder/foton/2022-akare-med-nummerlapp-51.jpg",
+  "mini": "/bilder/mini/foton/2022-akare-med-nummerlapp-51.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Åkare med nummerlapp 51",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2022-tre-glada-akare.jpg",
+  "mini": "/bilder/mini/foton/2022-tre-glada-akare.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Tre glada åkare",
+  "b": 2048,
+  "h": 1536
+ },
+ {
+  "fil": "/bilder/foton/2022-akare-vid-depan.jpg",
+  "mini": "/bilder/mini/foton/2022-akare-vid-depan.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Åkare vid depån",
+  "b": 1536,
+  "h": 2048
+ },
+ {
+  "fil": "/bilder/foton/2022-tva-akare-efter-loppet.jpg",
+  "mini": "/bilder/mini/foton/2022-tva-akare-efter-loppet.jpg",
+  "kategori": "foton",
+  "ar": 2022,
+  "titel": "Två åkare efter loppet",
+  "b": 1536,
+  "h": 2048
  }
 ]

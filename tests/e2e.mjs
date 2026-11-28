@@ -11,7 +11,9 @@ import { fillHtml } from "../src/cms/render.js";
 import { DEFAULT_YEARS } from "../src/cms/defaults.js";
 
 const YEARS = DEFAULT_YEARS.length; // år i standardarkivet; 2027 visas överst som kommande lopp tills resultatet lagts in
-const BILDER = JSON.parse(readFileSync("public/bilder/bilder.json", "utf8")).length; // bilderna från gamla bloggen
+const BILDLISTA = JSON.parse(readFileSync("public/bilder/bilder.json", "utf8")); // bilderna i public/bilder
+const BILDER = BILDLISTA.length;
+const FOTON = BILDLISTA.filter((b) => b.kategori === "foton").length;
 const STORAGE = "http://127.0.0.1:9199/v0/b/demo-renrajden.firebasestorage.app/o/";
 const stored = async (path) => (await fetch(STORAGE + encodeURIComponent(path) + "?alt=media")).status; // 200 eller 404
 
@@ -83,7 +85,13 @@ await step("besökare ser bilderna från gamla bloggen innan något sparats", as
   await page.waitForFunction(() => document.documentElement.dataset.media === "defaults", null, { timeout: 10000 });
   const chips = await page.$$eval("#galleri-val .galleri-chip", (b) => b.map((x) => x.firstChild.textContent));
   assert(JSON.stringify(chips) === JSON.stringify(["Alla", "Foton", "Affischer", "Banor", "Sponsorer", "Seedning"]), "fel kategorier: " + chips.join(", "));
-  assert((await page.locator("#galleri > li").count()) === 5, "Foton ska visa fem bilder");
+  // Galleriet visar de åtta första bilderna, resten under "Visa alla".
+  assert((await page.locator("#galleri > li").count()) === Math.min(FOTON, 8), "Foton ska visa de åtta första bilderna");
+  if (FOTON > 8) {
+    await page.click("#galleri-mer");
+    assert((await page.locator("#galleri > li").count()) === FOTON, `Visa alla ska visa alla ${FOTON} foton`);
+    assert(await page.locator("#galleri-mer").isHidden(), "Visa alla syns kvar");
+  }
   assert((await page.locator("#galleri [data-media-edit]").count()) === 0, "adminknappar syns för besökare");
   await page.click("#galleri .galleri-kort >> nth=0");
   await page.waitForSelector("#bildvisning[open]");
@@ -354,6 +362,7 @@ await step("admin ändrar en bild från gamla bloggen, och första sparningen ko
   assert(!(await db.doc("settings/media").get()).exists, "settings/media fanns redan före testet");
   await page.locator("#bilder").scrollIntoViewIfNeeded();
   const id = "foton-2015-tre-akare-i-dimman";
+  if (await page.locator("#galleri-mer").isVisible()) await page.click("#galleri-mer"); // bilden kan ligga efter de åtta första
   await page.click(`[data-media-edit="${id}"]`);
   await page.waitForSelector("#media-edit-dialog[open]");
   assert(await page.evaluate(() => document.activeElement?.id === "me-year"), "fokus hamnade inte på året");
@@ -418,6 +427,7 @@ await step("admin laddar upp två bilder och en film, med år och text", async (
   assert(film && film.category === "filmer" && film.file.endsWith("film.webm") && film.duration > 1.5 && film.width === 320, "filmen sparades fel");
   for (const m of up) for (const path of [m.file, m.thumb]) assert((await stored(path)) === 200, "filen finns inte i Storage: " + path);
   assert((await page.getAttribute('.galleri-chip:has-text("Alla")', "aria-pressed")) === "true", "galleriet visar inte alla efter uppladdningen");
+  if (await page.locator("#galleri-mer").isVisible()) await page.click("#galleri-mer"); // filmen kan ligga efter de åtta första
   assert((await page.locator(`#galleri li[data-media-id="${film.id}"] .galleri-play`).textContent()).includes("0:02"), "filmkortet saknar längden");
   await page.locator("#bilder").screenshot({ path: `${OUT}/bilder-admin.png` });
 });

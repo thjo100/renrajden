@@ -537,6 +537,8 @@ function askDelete(m) {
             try {
               await withTimeout(fs.setDoc(mediaRef(m.id), stamp({ ...mediaDoc(m), createdAt: m.createdAt || fs.serverTimestamp(), createdBy: m.createdBy ?? null })));
               apply([...getMedia().items, m]);
+              // Syns inte kortet (kategorin försvann vid borttagningen, eller kortet ligger efter "Visa alla") visas dess kategori.
+              if (!$(`[data-media-edit="${m.id}"]`)) showCategory(m.category);
               focusEl($(`[data-media-edit="${m.id}"]`) || $("#bilder-h"));
               toast(`${vad} är återställd`);
             } catch (e) { removeFiles(files); toast(writeErr(e, vad)); }
