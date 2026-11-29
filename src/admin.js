@@ -1,6 +1,6 @@
 // Administratörer: Google-inloggning (Firebase Auth) och hantering av nyheter.
 // Årets lopp, resultatarkivet och partnerna redigeras i cms-admin.js och bilderna i media-admin.js,
-// som startas härifrån.
+// som startas härifrån. Bilderna till Instagram tas fram i sociala-admin.js.
 // Laddas bara när någon klickar på "Logga in som administratör", eller när enheten
 // redan har en admin-session (se ADMIN_HINT i main.js).
 //
@@ -202,6 +202,13 @@ function askDelete(n) {
   });
 }
 
+/* ---------- Bilder till Instagram (src/sociala-admin.js, laddas först när knappen används) ---------- */
+let sociala = null;
+async function openInstagram() {
+  try { (await (sociala ??= import("./sociala-admin.js"))).openSociala(); }
+  catch { sociala = null; toast("Instagram-bilderna kunde inte laddas. Försök igen."); }
+}
+
 /* ---------- Start ---------- */
 let started = null;
 export function init() {
@@ -225,6 +232,7 @@ export function init() {
     document.addEventListener("click", (e) => {
       if (!currentUser) return;
       if (e.target.closest('[data-action="new-news"]')) { openEditor(null); return; }
+      if (e.target.closest('[data-action="instagram"]')) { openInstagram(); return; }
       const ed = e.target.closest("[data-edit]");
       if (ed) { const n = S.news.find((x) => x.id === ed.dataset.edit); if (n) openEditor(n); return; }
       const del = e.target.closest("[data-delete]");
