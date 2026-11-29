@@ -1,5 +1,16 @@
 // Mejlet som julklappssidan gör till arrangören. Egen fil utan DOM, så att den går att testa i Node.
 import { fmtDate, fmtKr, fmtNum, yearOf } from "./cms/model.js";
+import { SWISH_NUMBER } from "./cms/render.js";
+
+const clampDist = (e, dist) => Math.min(Math.max(0, dist), e.distances.length - 1);
+
+/** Swish: belopp, meddelande (högst 50 tecken) och länk som öppnar appen med beloppet och meddelandet låsta. */
+export function giftSwish(e, { dist = 0, to = "" }) {
+  const d = e.distances[clampDist(e, dist)];
+  const msg = ("RR julklapp - " + to).trim().replace(/\s*-$/, "").slice(0, 50);
+  const href = `https://app.swish.nu/1/p/sw/?sw=${SWISH_NUMBER}&amt=${encodeURIComponent(d.fee)}&cur=SEK&msg=${encodeURIComponent(msg)}&edit=none&src=qr`;
+  return { amount: fmtKr(d.fee), msg, href };
+}
 
 /**
  * Ämne, text och mailto-länk för en beställning av en startplats i julklapp.
@@ -7,7 +18,8 @@ import { fmtDate, fmtKr, fmtNum, yearOf } from "./cms/model.js";
  * @param {{ dist: number, to: string, from: string, msg: string, info: string }} v
  */
 export function giftMail(e, { dist = 0, to = "", from = "", msg = "", info = "" }) {
-  const d = e.distances[Math.min(Math.max(0, dist), e.distances.length - 1)];
+  const d = e.distances[clampDist(e, dist)];
+  const swish = giftSwish(e, { dist, to });
   const y = yearOf(e.date);
   const subject = `Julklapp: startplats på Renrajden ${y}` + (to ? ` till ${to}` : "");
   const lines = [
@@ -23,7 +35,7 @@ export function giftMail(e, { dist = 0, to = "", from = "", msg = "", info = "" 
     "Hälsning på presentkortet:",
     msg,
     "",
-    "Hur betalar jag?",
+    `Betalat med Swish: ${swish.amount}, märkt "${swish.msg}"`,
     "",
     "Hälsningar",
     from,

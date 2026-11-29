@@ -10,7 +10,7 @@ import "./presentkort.css";
 import "./julklapp.css";
 import { $, $$ } from "./ui.js";
 import { getContent, onContent, refreshContent } from "./cms/runtime.js";
-import { giftMail } from "./julklapp-mejl.js";
+import { giftMail, giftSwish } from "./julklapp-mejl.js";
 
 const form = $("#gift-form");
 const to = $("#gift-to"), from = $("#gift-from"), msg = $("#gift-msg"), info = $("#gift-info");
@@ -38,6 +38,11 @@ function update() {
   $("#gc-msg").textContent = v.msg || DEFAULT_MSG;
   const left = msg.maxLength - msg.value.length;
   $("#gift-msg-hint").textContent = left < 30 ? `Står på kortet. ${left} tecken kvar.` : `Står på kortet. Högst ${msg.maxLength} tecken.`;
+
+  const swish = giftSwish(e, v);
+  $("#gift-amount").textContent = swish.amount;
+  $("#gift-swish-msg").textContent = swish.msg;
+  $("#gift-swish").href = swish.href;
 
   const mail = giftMail(e, { ...v, msg: v.msg || DEFAULT_MSG });
   $("#gift-send").href = mail.href;

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { cleanContent, cleanEvent, cleanPartners, cleanYear, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
 import { fillHtml, renderSlots, renderHead, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
 import { fromRest } from "../scripts/vite-cms.mjs";
-import { giftMail } from "../src/julklapp-mejl.js";
+import { giftMail, giftSwish } from "../src/julklapp-mejl.js";
 import { DEFAULT_EVENT, DEFAULT_YEARS, DEFAULT_PARTNERS } from "../src/cms/defaults.js";
 
 const defaults = () => cleanContent(null);
@@ -229,5 +229,10 @@ test("julklappen: distansvalet, presentkortet och mejlet till arrangören", () =
   assert.match(m.body, /Hälsning på presentkortet:\r\nGod jul!/);
   assert.ok(m.href.startsWith("mailto:julklapp@example.com?subject=Julklapp%3A%20"));
   assert.equal(decodeURIComponent(m.href.split("&body=")[1]), m.body);
+  assert.match(m.body, /Betalat med Swish: 300 kr, märkt "RR julklapp - Anna Andersson"/);
+  const sw = giftSwish(e, { dist: 1, to: "Anna Andersson" });
+  assert.match(sw.href, /^https:\/\/app\.swish\.nu\/1\/p\/sw\/\?sw=1230489575&amt=300&cur=SEK&msg=RR%20julklapp%20-%20Anna%20Andersson&edit=none/);
+  assert.equal(giftSwish(e, { to: "" }).msg, "RR julklapp");
+  assert.ok(giftSwish(e, { to: "x".repeat(80) }).msg.length <= 50, "Swish tillåter högst 50 tecken i meddelandet");
   assert.match(giftMail(e, { dist: 99 }).body, /Distans: 10,5 km/, "en distans som inte finns blir den sista");
 });

@@ -52,7 +52,7 @@
       <p class="g-kicker"><span class="g-tag">Årets julklapp</span> <span data-cms="title-text"></span> · Ormberget, Luleå</p>
       <h1 id="g-title">Ge bort en startplats</h1>
       <p class="hero-date" data-cms="inv-date"></p>
-      <p class="g-lede">Den som har allt har kanske inte åkt Renrajden. Ge bort en startplats i julklapp, så har mottagaren något att se fram emot, och träna inför, hela vintern.</p>
+      <p class="g-lede">Den som har allt har kanske inte åkt Renrajden. Ge bort en startplats i julklapp, så har mottagaren något att se fram emot, och träna inför, hela vintern. Du betalar med Swish.</p>
       <div class="hero-cta">
         <a class="btn btn-light" href="#gora">Gör presentkortet</a>
         <a class="btn btn-ghost" href="#sa-gar-det-till">Så går det till</a>
@@ -69,8 +69,8 @@
       <ol class="g-how-list">
         <li><h3>Välj distans</h3><p>Alla distanser går att ge bort, från ett varv till ett helt långlopp.</p></li>
         <li><h3>Skriv kortet</h3><p>Vem det är till, vem det är från och en hälsning. Kortet syns medan du skriver.</p></li>
-        <li><h3>Mejla oss</h3><p>Knappen gör ett färdigt mejl till <span data-cms="gift-mail"></span>. Vi svarar och berättar hur du betalar.</p></li>
-        <li><h3>Lägg under granen</h3><p>Skriv ut presentkortet och klipp ut det, eller spara det som PDF och skicka det.</p></li>
+        <li><h3>Betala med Swish</h3><p>Startavgiften swishar du till OK Renen, med mottagarens namn som meddelande.</p></li>
+        <li><h3>Mejla oss</h3><p>Knappen gör ett färdigt mejl till <span data-cms="gift-mail"></span>. Sedan är det bara att skriva ut kortet och lägga det under granen.</p></li>
       </ol>
     </div>
   </section>
@@ -193,10 +193,24 @@
           </fieldset>
 
           <fieldset class="g-step">
-            <legend><span class="g-num" aria-hidden="true">3</span> Mejla oss</legend>
-            <p>Knappen öppnar ett färdigt mejl till <span data-cms="gift-mail"></span> i ditt mejlprogram. Skicka det, så svarar vi och berättar hur du betalar.</p>
+            <legend><span class="g-num" aria-hidden="true">3</span> Betala med Swish</legend>
+            <div class="g-swish">
+              <img class="g-swish-qr" src="/grafik/swish-qr-kod.png" width="400" height="400" alt="QR-kod för Swish till OK Renen" loading="lazy">
+              <div class="g-swish-body">
+                <p class="g-swish-amount" id="gift-amount" aria-live="polite"></p>
+                <p>Swisha till OK Renen: <b class="mono">123 048 95 75</b></p>
+                <p>Skriv som meddelande: <code class="swish-msg" id="gift-swish-msg"></code></p>
+                <a class="btn btn-red g-swish-open" id="gift-swish" href="#gora">Öppna Swish</a>
+                <p class="note g-swish-note">Knappen fungerar på telefonen och öppnar Swish med belopp och meddelande ifyllda. På datorn skannar du koden med Swish i telefonen och skriver beloppet och meddelandet själv.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="g-step">
+            <legend><span class="g-num" aria-hidden="true">4</span> Mejla oss</legend>
+            <p>Knappen öppnar ett färdigt mejl till <span data-cms="gift-mail"></span> i ditt mejlprogram. Skicka det när du har swishat, så registrerar vi startplatsen.</p>
             <div class="g-actions">
-              <a class="btn btn-red" id="gift-send" href="mailto:info@renrajden.se">Mejla beställningen</a>
+              <a class="btn btn-primary" id="gift-send" href="mailto:info@renrajden.se">Mejla beställningen</a>
             </div>
             <details class="g-fallback">
               <summary>Öppnas inget mejl?</summary>
@@ -208,10 +222,10 @@
           </fieldset>
 
           <fieldset class="g-step">
-            <legend><span class="g-num" aria-hidden="true">4</span> Lägg under granen</legend>
+            <legend><span class="g-num" aria-hidden="true">5</span> Lägg under granen</legend>
             <p>Skriv ut presentkortet och klipp ut det. Vill du skicka det digitalt väljer du Spara som PDF i stället för en skrivare.</p>
             <div class="g-actions">
-              <button type="button" class="btn btn-primary" id="gift-print">Skriv ut presentkortet</button>
+              <button type="button" class="btn btn-quiet" id="gift-print">Skriv ut presentkortet</button>
             </div>
           </fieldset>
         </form>
@@ -228,7 +242,7 @@
       <div class="g-faq-list">
         <details><summary>Vad kostar det?</summary><p>Startavgiften för distansen vid föranmälan, samma pris som när man anmäler sig själv. Priserna står vid distanserna ovan.</p></details>
         <details><summary>Vad behöver ni veta om den som ska åka?</summary><p>Namnet, och gärna födelseår och klubb, som behövs till anmälan. Skriv det du vet, så hör vi av oss om något saknas.</p></details>
-        <details><summary>Måste jag vänta på ert svar innan jag ger bort kortet?</summary><p>Nej. Presentkortet kan du skriva ut direkt. Mejla oss bara innan du lägger det under granen.</p></details>
+        <details><summary>Måste jag vänta på ert svar innan jag ger bort kortet?</summary><p>Nej. Presentkortet kan du skriva ut direkt. Swisha och mejla oss bara innan du lägger det under granen.</p></details>
         <details><summary>Var finns allt om loppet?</summary><p>Distanser, PM, startlista och resultat finns på <a href="/">renrajden.se</a>, och inbjudan på <a href="/inbjudan">renrajden.se/inbjudan</a>.</p></details>
       </div>
     </div>

@@ -300,7 +300,7 @@ export function renderHead(c) {
     "inv-og-title": `Inbjudan Renrajden ${y} – ${dayMonth(e)} på Ormberget`,
     "inv-og-description": `${distances} klassiskt, för motionärer och elit. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.`,
     "gift-title": `Ge bort en startplats på Renrajden ${y} – årets julklapp`,
-    "gift-description": `Ge bort en startplats på Renrajden ${fmtDate(e.date, { weekday: true })} i julklapp. Välj distans, gör ett presentkort och mejla oss, så ordnar vi resten.`,
+    "gift-description": `Ge bort en startplats på Renrajden ${fmtDate(e.date, { weekday: true })} i julklapp. Välj distans, gör ett presentkort, betala med Swish och mejla oss, så ordnar vi resten.`,
     "gift-og-title": `Årets julklapp: en startplats på Renrajden ${y}`,
     "gift-og-description": `${distances} klassiskt på Ormberget i Luleå. Gör ett presentkort att lägga under granen.`,
     data: { source: c.source, event: e, years: c.years, partners: c.partners },

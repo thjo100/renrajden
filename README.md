@@ -118,7 +118,7 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | `src/ui.js` | Gemensamma hjälpfunktioner, toast och dialoger |
 | `src/styles.css` | All design |
 | `src/inbjudan.js`, `src/inbjudan.css` | Typsnitt, utskriftsknapp och A4-layout för inbjudan |
-| `julklapp.html` | Årets julklapp på `/julklapp`: ge bort en startplats. Besökaren väljer distans och skriver presentkortet, och knappen gör ett färdigt mejl till e-postadressen i Årets lopp. Kortet går att skriva ut eller spara som PDF |
+| `julklapp.html` | Årets julklapp på `/julklapp`: ge bort en startplats. Besökaren väljer distans och skriver presentkortet, betalar med Swish (belopp och meddelande ifyllda på telefon, QR-kod på dator) och knappen gör ett färdigt mejl till e-postadressen i Årets lopp. Kortet går att skriva ut eller spara som PDF |
 | `src/julklapp.js`, `src/julklapp.css`, `src/julklapp-mejl.js` | Förhandsvisningen av presentkortet, kontrollen av fälten, utskriften och texten i mejlet |
 | `src/presentkort.css` | Presentkortet (paketet med snöre, rosett och nummerlapp). Används på `/julklapp` och i julklappsrutan på startsidan, som visas i november och december (`applyGift` i `src/site.js`, förhandsvisa med `?julklapp`) |
 | `public/grafik/` | OK Renens logotyp (`okrenen-logo`, `-vit` och `-vit-rod`, som SVG och PNG), renhuvudet (`okrenen-ren`), originalet `okrenen-logoark.pdf` och Swish-QR-koden (`swish-qr.png` som den levererades, `swish-qr-kod.png` beskuren för sajten och inbjudan). Allt nås också på renrajden.se/grafik/ |
