@@ -518,6 +518,45 @@ await step("uppladdningen fungerar på mobil 360 px", async () => {
   await p.close();
 });
 
+await step("admin tar fram dagens och veckans bilder och ett klipp till Instagram, även från filmen", async () => {
+  const p = await context.newPage(); // samma inloggning
+  await p.setViewportSize({ width: 360, height: 780 });
+  await p.goto(BASE);
+  await p.waitForSelector("#admin-bar:not([hidden])", { timeout: 15000 });
+  await p.click('#admin-bar [data-action="instagram"]');
+  await p.waitForSelector("#sociala-dialog[open]");
+  const ready = (n) => p.waitForFunction((n) => { const o = document.querySelector("#so-out"); return !o.hasAttribute("aria-busy") && o.querySelectorAll("img").length === n; }, n, { timeout: 30000 });
+  const sizes = () => p.$$eval("#so-out img", (l) => l.map((i) => `${i.naturalWidth}x${i.naturalHeight}`));
+  await ready(2);
+  assert((await sizes()).join() === "1080x1350,1080x1920", "dagens inlägg och story har fel storlek: " + (await sizes()).join());
+  assert((await p.inputValue("#so-caption")).includes("#renrajden"), "texten till inlägget saknas");
+  await p.click("#sociala-dialog >> text=Veckans karusell");
+  await ready(4);
+  assert((await sizes()).every((s) => s === "1080x1350"), "karusellens bilder har fel storlek");
+  const names = await p.$$eval("#so-out a[download]", (l) => l.map((a) => a.download));
+  assert(names.every((n, i) => new RegExp(`^renrajden-vecka-\\d{1,2}-${i + 1}av4\\.jpg$`).test(n)), "fel filnamn: " + names.join());
+  await p.click("#so-count >> text=3 bilder");
+  await ready(3);
+  await p.click("#sociala-dialog >> text=Filmen 2024");
+  await ready(3);
+  assert(await p.evaluate(() => { const d = document.querySelector("#sociala-dialog"); return d.scrollWidth <= d.clientWidth; }), "dialogen scrollar i sidled");
+  await p.screenshot({ path: `${OUT}/instagram-mobil.png` });
+  // Ett klipp ur filmen (5 s), som MP4
+  await p.click("#sociala-dialog >> text=Klipp ur filmen");
+  await p.click("#so-clipopts >> text=5 s");
+  await p.click('[data-make="snabb"]');
+  await p.waitForSelector('[data-clip="snabb"] video', { timeout: 90000 });
+  const clip = await p.$eval('[data-clip="snabb"] a[download]', async (a) => ({ name: a.download, size: (await (await fetch(a.href)).blob()).size }));
+  assert(/^renrajden-\d{4}-\d{2}-\d{2}-snabb-reels\.mp4$/.test(clip.name), "fel filnamn på klippet: " + clip.name);
+  assert(clip.size > 100000, "klippet är för litet: " + clip.size);
+  const dur = await p.$eval('[data-clip="snabb"] video', (v) => new Promise((r) => (v.readyState >= 1 ? r(v.duration) : v.addEventListener("loadedmetadata", () => r(v.duration), { once: true }))));
+  assert(Math.abs(dur - 5) < 0.2, "klippet är inte 5 s: " + dur);
+  assert(await p.evaluate(() => { const d = document.querySelector("#sociala-dialog"); return d.scrollWidth <= d.clientWidth; }), "klippen scrollar i sidled");
+  await p.click("#sociala-dialog .dlg-foot [data-close]");
+  assert(!(await p.evaluate(() => document.querySelector("#sociala-dialog").open)), "dialogen stängdes inte");
+  await p.close();
+});
+
 await step("bygget hämtar det sparade innehållet från Firestore", async () => {
   const { content } = await fetchContent({ projectId: "demo-renrajden", emulator: true });
   assert(content.source === "db", "bygget hittade inte innehållet i Firestore");
