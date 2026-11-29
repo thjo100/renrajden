@@ -632,6 +632,35 @@ await step("inbjudan nås från startsidan och ryms på en utskriven A4-sida", a
   await p.close();
 });
 
+await step("julklappen: rutan på startsidan leder till presentkortet, som blir ett mejl och ryms på en sida", async () => {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await p.goto(BASE + "?julklapp");
+  await p.click('#julklapp a.btn[href="/julklapp"]');
+  await p.waitForSelector("#gift-form");
+  await p.click("#gift-send");
+  assert((await p.getAttribute("#gift-to", "aria-invalid")) === "true", "Till saknas men markeras inte");
+  assert((await p.evaluate(() => document.activeElement.id)) === "gift-to", "fokus hamnar inte på Till");
+  await p.fill("#gift-to", "Anna Andersson");
+  await p.fill("#gift-from", "Per");
+  await p.fill("#gift-msg", "God jul!");
+  await p.locator(".gd").nth(1).click();
+  assert((await p.textContent("#gc-to")) === "Anna Andersson", "kortet visar inte mottagaren");
+  assert((await p.textContent("#gc-msg")) === "God jul!", "kortet visar inte hälsningen");
+  const href = await p.getAttribute("#gift-send", "href");
+  assert(/^mailto:[^?]+\?subject=Julklapp/.test(href), "knappen är ingen mailto-länk");
+  assert(decodeURIComponent(href).includes("Anna Andersson"), "mejlet saknar mottagaren");
+  const kmSecond = await p.locator('.gd input').nth(1).evaluate((r) => r.closest(".gd").querySelector(".gd-km b").textContent);
+  assert((await p.textContent("#gc-km")) === kmSecond, "kortet visar inte vald distans");
+  await p.evaluate(() => document.fonts.ready);
+  const pageCount = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+  const pages = pageCount(await p.pdf({ preferCSSPageSize: true, printBackground: true }));
+  assert(pages === 1, `presentkortet blir ${pages} sidor vid utskrift`);
+  await p.screenshot({ path: `${OUT}/julklapp.png`, fullPage: true });
+  await p.setViewportSize({ width: 360, height: 780 });
+  assert((await p.evaluate(() => document.documentElement.scrollWidth)) <= 360, "sidledsscroll på mobil");
+  await p.close();
+});
+
 await browser.close();
 await new Promise((r) => server.httpServer.close(r));
 console.log(results.join("\n"));

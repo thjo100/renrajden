@@ -1,0 +1,120 @@
+/* Årets julklapp (/julklapp). Bygger på styles.css (färger, knappar, fält, sektioner) och presentkort.css. */
+
+/* ---------- Hero ---------- */
+.g-hero .hero-wave { color: var(--surface); }
+.g-hero .g-hero-inner {
+  position: relative; z-index: 1; display: grid; gap: 1.125rem; justify-items: start;
+  padding-block: 3.5rem 6.5rem; padding-left: max(52px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 900px) { .g-hero .g-hero-inner { padding-block: 4.5rem 8rem; } }
+.g-hero h1 { font: 900 clamp(3.25rem, 11vw, 7rem)/.9 var(--f-display); text-transform: uppercase; letter-spacing: .01em; max-width: 12ch; }
+.g-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; font: 600 var(--s-xs)/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hero-soft); }
+.g-tag { background: var(--red); color: #FFFFFF; padding: .375rem .625rem .3rem; border-radius: 4px; font: 900 1.0625rem/1 var(--f-display); letter-spacing: .14em; }
+.g-lede { font-size: var(--s-lg); line-height: 1.45; max-width: 40ch; }
+.g-hero-ren { --ren-w: min(50vw, 600px); right: -3vw; bottom: 0; }
+@media (max-width: 899px) { .g-hero-ren { --ren-w: min(80vw, 420px); right: -22vw; top: auto; bottom: 0; } }
+
+/* Snöfall: tre lager prickar som faller i olika takt. Stängs av med prefers-reduced-motion (styles.css). */
+.g-snowfall {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #FFFFFF 50%, transparent 52%),
+    radial-gradient(2px 2px at 90px 120px, #FFFFFF 50%, transparent 52%),
+    radial-gradient(3px 3px at 150px 60px, #FFFFFF 50%, transparent 52%),
+    radial-gradient(2px 2px at 60px 180px, rgba(255, 255, 255, .8) 50%, transparent 52%),
+    radial-gradient(3px 3px at 200px 210px, rgba(255, 255, 255, .7) 50%, transparent 52%),
+    radial-gradient(4px 4px at 120px 250px, rgba(255, 255, 255, .6) 50%, transparent 52%);
+  background-size: 220px 220px, 220px 220px, 260px 260px, 260px 260px, 320px 320px, 320px 320px;
+  animation: g-snow 24s linear infinite;
+}
+@keyframes g-snow {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 40px 220px, 40px 220px, -30px 260px, -30px 260px, 20px 320px, 20px 320px; }
+}
+
+/* ---------- Så går det till ---------- */
+.g-how-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; counter-reset: step; }
+@media (min-width: 700px) { .g-how-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .g-how-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.g-how-list li { counter-increment: step; position: relative; padding-top: 3.25rem; display: grid; gap: .375rem; align-content: start; }
+.g-how-list li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--red); color: #FFFFFF; font: 900 1.375rem/1 var(--f-display);
+}
+.g-how-list li:not(:last-child)::after {
+  content: ""; position: absolute; left: 3.25rem; right: .75rem; top: 1.25rem; border-top: 2px dashed var(--line);
+}
+@media (max-width: 699px) { .g-how-list li::after { display: none; } }
+.g-how-list h3 { font-size: var(--s-lg); }
+.g-how-list p { color: var(--muted); font-size: var(--s-sm); }
+
+/* ---------- Gör presentkortet ---------- */
+.g-maker { display: grid; gap: 2.5rem; align-items: start; }
+@media (min-width: 1000px) {
+  .g-maker { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3.5rem; }
+  .g-preview { order: 2; }
+  .g-sticky { position: sticky; top: 6rem; }
+}
+.g-sticky { display: grid; gap: .75rem; }
+.g-preview-label { color: var(--red-text); }
+.g-preview .gc { box-shadow: 0 2px 4px rgba(14, 27, 46, .08), 0 24px 48px rgba(14, 27, 46, .22); }
+.g-print-note { display: none; }
+.g-cancelled { margin-bottom: 1.5rem; padding: .875rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--red) 10%, var(--surface)); border-left: 4px solid var(--red); }
+
+.g-form { display: grid; gap: 1.25rem; min-width: 0; }
+.g-step { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 1.25rem; margin: 0; min-width: 0; display: grid; gap: 1rem; }
+@media (min-width: 700px) { .g-step { padding: 1.5rem 1.75rem 1.75rem; } }
+.g-step legend {
+  float: left; width: 100%; padding: 0; display: flex; align-items: center; gap: .75rem;
+  font: 800 var(--s-xl)/1.1 var(--f-display); letter-spacing: .02em; text-transform: uppercase;
+}
+.g-step legend + * { clear: both; }
+.g-num { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #FFFFFF; font: 900 1.25rem/1 var(--f-display); }
+.g-step > p { color: var(--muted); }
+.opt { font-weight: 400; color: var(--muted); }
+.g-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* Distansvalet: ett kort per distans med pris */
+.gd-list { display: grid; gap: .625rem; grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr)); }
+.gd { position: relative; display: grid; gap: .125rem; padding: .875rem 1rem; cursor: pointer; border: 2px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.gd input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gd-km { font: 600 var(--s-sm)/1 var(--f-mono); color: var(--muted); }
+.gd-km b { font: 900 2.5rem/1 var(--f-display); color: var(--text); margin-right: .125rem; }
+.gd-sub { font: 600 .75rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.gd-fee { margin-top: .375rem; font-weight: 700; }
+.gd:has(input:checked) { border-color: var(--red-text); box-shadow: inset 0 0 0 1px var(--red-text); }
+.gd:has(input:checked) .gd-km b { color: var(--red-text); }
+.gd:has(input:checked)::after { content: "✓"; position: absolute; right: .75rem; top: .625rem; font-weight: 700; color: var(--red-text); }
+.gd:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (forced-colors: active) { .gd:has(input:checked) { border: 4px solid Highlight; } }
+
+.g-fallback summary { cursor: pointer; font-weight: 700; color: var(--accent); min-height: 28px; }
+.g-fallback[open] { display: grid; gap: .75rem; justify-items: start; }
+.g-fallback pre {
+  width: 100%; margin: 0; padding: .875rem 1rem; max-height: 18rem; overflow: auto;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+  font: 400 var(--s-xs)/1.5 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+/* ---------- Frågor och svar ---------- */
+.g-faq-list { display: grid; gap: .75rem; max-width: 46rem; }
+.g-faq-list details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 1rem 1.25rem; }
+.g-faq-list summary { cursor: pointer; font-weight: 700; }
+.g-faq-list details p { margin-top: .5rem; color: var(--muted); }
+
+.gift-page .site-footer .footer-brand { margin-bottom: 0; }
+
+/* ---------- Utskrift: bara presentkortet, i A5-format överst på arket ---------- */
+@page { size: A4; margin: 14mm; }
+@media print {
+  html, body { background: #FFFFFF !important; color: #0E1B2E; }
+  body::before, .skip, .site-header, .site-footer, .g-hero, .g-how, .g-faq, .g-make .section-head, .g-form, .g-cancelled, .g-preview-label, .g-preview-note { display: none !important; }
+  .g-make.section { padding: 0; border: 0; background: none; }
+  .g-make .wrap { padding: 0; max-width: none; }
+  .g-maker { display: block; }
+  .g-sticky { position: static; display: block; }
+  .g-preview .gc-wrap { width: 170mm; margin: 0 auto; }
+  .g-preview .gc { box-shadow: none; border-radius: 0; outline: .2mm dashed #6A7F9A; outline-offset: 2mm; }
+  .g-print-note { display: block; width: 170mm; margin: 8mm auto 0; font-size: 9pt; line-height: 1.45; color: #46566E; }
+  .g-print-note::before { content: "✂  "; }
+}

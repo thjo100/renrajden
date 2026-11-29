@@ -39,11 +39,11 @@ function setMeta(sel, value) { const m = document.querySelector(sel); if (m && v
 
 function applyHead(c) {
   const h = renderHead(c);
-  const p = document.getElementById("cms-data")?.dataset.page === "inbjudan" ? "inv-" : "";
+  const p = { inbjudan: "inv-", julklapp: "gift-" }[document.getElementById("cms-data")?.dataset.page] || "";
   document.title = h[p + "title"];
   setMeta('meta[name="description"]', h[p + "description"]);
   setMeta('meta[property="og:title"]', h[p + "og-title"]);
-  if (p) setMeta('meta[property="og:description"]', h["inv-og-description"]);
+  if (p) setMeta('meta[property="og:description"]', h[p + "og-description"]);
   const ld = document.querySelector('script[type="application/ld+json"]');
   if (ld) ld.textContent = JSON.stringify(h.jsonld);
 }

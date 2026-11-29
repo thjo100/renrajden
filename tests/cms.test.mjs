@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { cleanContent, cleanEvent, cleanPartners, cleanYear, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
 import { fillHtml, renderSlots, renderHead, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
 import { fromRest } from "../scripts/vite-cms.mjs";
+import { giftMail } from "../src/julklapp-mejl.js";
 import { DEFAULT_EVENT, DEFAULT_YEARS, DEFAULT_PARTNERS } from "../src/cms/defaults.js";
 
 const defaults = () => cleanContent(null);
@@ -29,8 +30,8 @@ test("svensk formatering", () => {
   assert.equal(joinList(["42"]), "42");
 });
 
-test("standardinnehållet fyller alla platser i båda sidorna", () => {
-  for (const file of ["index.html", "inbjudan.html"]) {
+test("standardinnehållet fyller alla platser på alla sidor", () => {
+  for (const file of ["index.html", "inbjudan.html", "julklapp.html"]) {
     const html = fillHtml(readFileSync(file, "utf8"), defaults());
     assert.doesNotMatch(html, /\{\{cms:/, file);
     for (const m of html.matchAll(/<([a-z]+)\b[^>]*\sdata-cms="([\w-]+)"[^>]*>(<\/\1>)?/g)) assert.equal(m[3], undefined, `${file}: platsen ${m[2]} är tom`);
@@ -211,3 +212,22 @@ test("partnerna gäller oberoende av om årets lopp har sparats", () => {
   assert.deepEqual(cleanContent({ source: "db", event: DEFAULT_EVENT, years: [] }).partners, cleanPartners(null), "saknat dokument ger standardpartnerna");
 });
 
+
+test("julklappen: distansvalet, presentkortet och mejlet till arrangören", () => {
+  const html = fillHtml(readFileSync("julklapp.html", "utf8"), defaults());
+  assert.match(html, /<title>Ge bort en startplats på Renrajden 2027 – årets julklapp<\/title>/);
+  assert.equal((html.match(/name="gift-dist"/g) || []).length, DEFAULT_EVENT.distances.length);
+  assert.match(html, /data-cms="gift-km">42</);
+  assert.match(html, /data-cms="gift-when">Lördag 30 januari 2027 · Start 10:00</);
+
+  const e = withEvent({ email: "julklapp@example.com" }).event;
+  const m = giftMail(e, { dist: 1, to: "Anna Andersson", from: "Per", msg: "God jul!", info: "" });
+  assert.equal(m.subject, "Julklapp: startplats på Renrajden 2027 till Anna Andersson");
+  assert.match(m.body, /Distans: 21 km \(HD21\), 300 kr/);
+  assert.match(m.body, /Till, den som ska åka: Anna Andersson\r\n/);
+  assert.match(m.body, /Födelseår och klubb: vet inte/);
+  assert.match(m.body, /Hälsning på presentkortet:\r\nGod jul!/);
+  assert.ok(m.href.startsWith("mailto:julklapp@example.com?subject=Julklapp%3A%20"));
+  assert.equal(decodeURIComponent(m.href.split("&body=")[1]), m.body);
+  assert.match(giftMail(e, { dist: 99 }).body, /Distans: 10,5 km/, "en distans som inte finns blir den sista");
+});

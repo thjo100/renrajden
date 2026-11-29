@@ -220,6 +220,13 @@ const invFees = (e) => e.distances.map((d) =>
 const invKnow = (e) => `<li>Stavar max 83 % av kroppslängden.</li><li>${esc(cap(waterText(e.waterPerLap)))} per varv.</li>`
   + `<li>Prisutdelning direkt efter målgång och lottade priser på startnummer.</li><li>Köldgräns ${fmtTemp(e.coldLimit)} °C.</li>`;
 
+/* ---------- Platser på julklappssidan ---------- */
+// Distansvalet för presentkortet. Värdet är distansens plats i listan, src/julklapp.js läser resten ur innehållet.
+const giftDist = (e) => e.distances.map((d, i) =>
+  `<label class="gd"><input type="radio" name="gift-dist" value="${i}"${i === 0 ? " checked" : ""}>`
+  + `<span class="gd-km"><b>${esc(fmtNum(d.km))}</b> km</span><span class="gd-sub">${d.laps} varv · ${esc(d.classes)}</span>`
+  + `<span class="gd-fee">${esc(fmtKr(d.fee))}</span></label>`).join("");
+
 const dateTime = (e) => `<time datetime="${e.date}">${esc(longDate(e))}</time>${cancelled(e) ? " · Inställt" : ""}`;
 
 /**
@@ -258,6 +265,12 @@ export function renderSlots(c) {
     "inv-deadline": e.deadline ? `Senast <b>${esc(fmtDate(e.deadline, { weekday: true }))}</b>.` : "Sista anmälningsdagen publiceras på renrajden.se.",
     "inv-know": invKnow(e),
     "inv-mail": `<span>Frågor</span> <a href="mailto:${mail}">${mail}</a>`,
+    "gift-dist": giftDist(e),
+    "gift-km": esc(fmtNum(e.distances[0].km)),
+    "gift-laps": `${e.distances[0].laps} varv · ${esc(e.distances[0].classes)}`,
+    "gift-when": `${esc(longDate(e))} · Start ${esc(e.startTime)}`,
+    "gift-where": `${esc(e.venue)}, ${esc(e.venueArea)}`,
+    "gift-mail": `<a href="mailto:${mail}">${mail}</a>`,
   };
 }
 
@@ -286,6 +299,10 @@ export function renderHead(c) {
     "inv-description": `Inbjudan till Renrajden ${fmtDate(e.date, { weekday: true })} på Ormberget i Luleå. Distanser, avgifter och anmälan.`,
     "inv-og-title": `Inbjudan Renrajden ${y} – ${dayMonth(e)} på Ormberget`,
     "inv-og-description": `${distances} klassiskt, för motionärer och elit. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.`,
+    "gift-title": `Ge bort en startplats på Renrajden ${y} – årets julklapp`,
+    "gift-description": `Ge bort en startplats på Renrajden ${fmtDate(e.date, { weekday: true })} i julklapp. Välj distans, gör ett presentkort och mejla oss, så ordnar vi resten.`,
+    "gift-og-title": `Årets julklapp: en startplats på Renrajden ${y}`,
+    "gift-og-description": `${distances} klassiskt på Ormberget i Luleå. Gör ett presentkort att lägga under granen.`,
     data: { source: c.source, event: e, years: c.years, partners: c.partners },
   };
 }
