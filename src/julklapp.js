@@ -10,7 +10,8 @@ import "./presentkort.css";
 import "./julklapp.css";
 import { $, $$ } from "./ui.js";
 import { getContent, onContent, refreshContent } from "./cms/runtime.js";
-import { giftMail, giftSwish } from "./julklapp-mejl.js";
+import { fmtKr } from "./cms/model.js";
+import { giftFee, giftMail, giftSwish } from "./julklapp-mejl.js";
 
 const form = $("#gift-form");
 const to = $("#gift-to"), from = $("#gift-from"), msg = $("#gift-msg"), info = $("#gift-info");
@@ -39,6 +40,8 @@ function update() {
   const left = msg.maxLength - msg.value.length;
   $("#gift-msg-hint").textContent = left < 30 ? `Står på kortet. ${left} tecken kvar.` : `Står på kortet. Högst ${msg.maxLength} tecken.`;
 
+  // Priserna vid distanserna följer samma avgift som Swish (efteranmälan efter sista anmälningsdag).
+  $$(".gd").forEach((el, i) => { const fee = el.querySelector(".gd-fee"); if (fee && e.distances[i]) fee.textContent = fmtKr(giftFee(e, e.distances[i])); });
   const swish = giftSwish(e, v);
   $("#gift-amount").textContent = swish.amount;
   $("#gift-swish-msg").textContent = swish.msg;

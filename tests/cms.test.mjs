@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { cleanContent, cleanEvent, cleanPartners, cleanYear, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
 import { fillHtml, renderSlots, renderHead, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
 import { fromRest } from "../scripts/vite-cms.mjs";
-import { giftMail, giftSwish } from "../src/julklapp-mejl.js";
+import { giftFee, giftMail, giftSwish } from "../src/julklapp-mejl.js";
 import { DEFAULT_EVENT, DEFAULT_YEARS, DEFAULT_PARTNERS } from "../src/cms/defaults.js";
 
 const defaults = () => cleanContent(null);
@@ -232,6 +232,11 @@ test("julklappen: distansvalet, presentkortet och mejlet till arrangören", () =
   assert.match(m.body, /Betalat med Swish: 300 kr, märkt "RR julklapp - Anna Andersson"/);
   const sw = giftSwish(e, { dist: 1, to: "Anna Andersson" });
   assert.match(sw.href, /^https:\/\/app\.swish\.nu\/1\/p\/sw\/\?sw=1230489575&amt=300&cur=SEK&msg=RR%20julklapp%20-%20Anna%20Andersson&edit=none/);
+  const ny = withEvent({ deadline: "2027-01-24", distances: [{ km: 30, laps: 3, classes: "HD30", fee: 444, lateFee: 555, note: "" }] }).event;
+  assert.equal(giftSwish(ny, { to: "A" }, "2026-12-20").fee, 444, "beloppet kommer från avgiften i årets lopp");
+  assert.match(giftSwish(ny, { to: "A" }, "2026-12-20").href, /&amt=444&/);
+  assert.equal(giftFee(ny, ny.distances[0], "2027-01-25"), 555, "efter sista anmälningsdag gäller efteranmälan");
+  assert.match(giftMail(ny, { to: "A", from: "B" }, "2027-01-25").body, /Distans: 30 km \(HD30\), 555 kr/);
   assert.equal(giftSwish(e, { to: "" }).msg, "RR julklapp");
   assert.ok(giftSwish(e, { to: "x".repeat(80) }).msg.length <= 50, "Swish tillåter högst 50 tecken i meddelandet");
   assert.match(giftMail(e, { dist: 99 }).body, /Distans: 10,5 km/, "en distans som inte finns blir den sista");
