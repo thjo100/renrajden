@@ -41,6 +41,7 @@
     --hero: #004A94; --hero-ink: #FFFFFF; --hero-soft: #C6D8EE; --reindeer: #1460AA;
     --red: #C81E1F; --red-text: #FF8A8A; --footer: #040D1A; --footer-ink: #A2B4CC;
     --focus: #FFFFFF; --control: #5A7BA6; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --logo-invert: 1;
     color-scheme: dark;
   }
 }
@@ -50,6 +51,7 @@
   --hero: #004A94; --hero-ink: #FFFFFF; --hero-soft: #C6D8EE; --reindeer: #1460AA;
   --red: #C81E1F; --red-text: #FF8A8A; --footer: #040D1A; --footer-ink: #A2B4CC;
   --focus: #FFFFFF; --control: #5A7BA6; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  --logo-invert: 1;
   color-scheme: dark;
 }
 
@@ -298,7 +300,27 @@ a:hover { text-decoration-thickness: 2px; }
 .dist-stats dd { margin: .25rem 0 0; font: 800 1.75rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .dist-note { margin-top: 1rem; }
 
-/* Seedningsvägen */
+/* För alla: välkommen i spåret */
+.welcome { list-style: none; margin: 0 0 2.5rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.welcome li { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: var(--radius); padding: 1.25rem 1.5rem; display: grid; gap: .5rem; align-content: start; }
+.welcome h3 { font-size: var(--s-lg); }
+.welcome p { color: var(--muted); }
+.welcome a { font-weight: 600; }
+
+/* Seedningsvägen, för den som siktar på Vasaloppet */
+.seed { background: var(--ice); border-radius: var(--radius); padding: 1.5rem; scroll-margin-top: 5.5rem; }
+@media (min-width: 900px) { .seed { padding: 1.75rem 2rem; } }
+.seed-head { display: grid; gap: 1.25rem; margin-bottom: 1.5rem; align-items: center; }
+@media (min-width: 700px) { .seed-head { grid-template-columns: minmax(0, 46rem) auto; justify-content: space-between; gap: 2rem; } }
+.seed-text { display: grid; gap: .375rem; }
+.seed-head .eyebrow { color: var(--red-text); }
+.seed-head h3 { font-size: var(--s-xl); }
+/* Vasaloppets logotyp (public/grafik/vasaloppet-logo.png, från vasaloppet.se) med länk till listan över seedningslopp */
+.seed-badge { display: grid; justify-items: center; gap: .5rem; justify-self: start; padding: .75rem 1rem; border-radius: var(--radius);
+  color: var(--text); text-decoration: none; font: 600 .75rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+@media (min-width: 700px) { .seed-badge { justify-self: end; } }
+.seed-badge img { display: block; width: 8.5rem; height: auto; filter: invert(var(--logo-invert, 0)); }
+.seed-badge:hover span { text-decoration: underline; }
 .path { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
 @media (min-width: 900px) { .path { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .path li { position: relative; padding: 0 0 1.75rem 3.75rem; counter-increment: step; }
@@ -311,7 +333,7 @@ a:hover { text-decoration-thickness: 2px; }
 .path li::after { content: ""; position: absolute; left: calc(1.375rem - 4px); top: 2.75rem; bottom: 0; width: 8px; border-inline: 2px solid var(--line); }
 @media (min-width: 900px) { .path li::after { left: 2.75rem; right: 0; top: calc(1.375rem - 4px); bottom: auto; width: auto; height: 8px; border-inline: 0; border-block: 2px solid var(--line); } }
 .path li:last-child::after { display: none; }
-.path h3 { font-size: var(--s-lg); margin-bottom: .375rem; }
+.path h4 { font-size: var(--s-md); margin-bottom: .25rem; }
 .path p { font-size: var(--s-sm); color: var(--muted); }
 .path a { font-weight: 600; }
 
@@ -593,6 +615,21 @@ dialog.dlg-wide { width: min(100% - 32px, 46rem); }
 
 .discard { margin: 0 1.5rem; padding: 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--red) 10%, var(--surface)); border-left: 4px solid var(--red); display: grid; gap: .75rem; }
 .discard-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Till toppen: syns när man har scrollat förbi starten (src/site.js) */
+.to-top {
+  position: fixed; z-index: 45; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 48px; min-height: 48px; padding: 0 1rem;
+  border-radius: 999px; background: var(--footer); color: #FFFFFF; text-decoration: none; font: 700 var(--s-sm)/1 var(--f-body);
+  box-shadow: 0 0 0 2px var(--surface), 0 8px 24px rgba(0,0,0,.25);
+  opacity: 0; visibility: hidden; transform: translateY(.5rem); transition: opacity .2s, transform .2s, visibility 0s .2s;
+}
+.to-top > span:first-child { font-size: 1.25rem; }
+.to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s; }
+.to-top:hover { background: var(--accent); color: var(--surface); }
+@media (max-width: 599px) { .to-top { padding: 0; } .to-top-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.toast:not([hidden]) ~ .to-top { bottom: calc(env(safe-area-inset-bottom, 0px) + 6rem); }
+@media print { .to-top { display: none; } }
 
 /* Toast */
 .toast {

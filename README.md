@@ -81,7 +81,7 @@ För att se lägena kring tävlingsdagen, lägg till `?lage=tavlingsvecka`, `?la
 
 | Fil | Innehåll |
 |---|---|
-| `index.html` | Sidans struktur och den fasta texten (PM, seedning, kontakt). Årets lopp, resultatarkivet och partnerna är tomma platser, se nedan |
+| `index.html` | Sidans struktur och den fasta texten (För alla, PM, seedning, kontakt). Årets lopp, resultatarkivet och partnerna är tomma platser, se nedan |
 | `inbjudan.html` | Inbjudan till årets lopp som ett utskrivbart A4-ark, på `/inbjudan` |
 | `src/main.js` | Ingång. Laddar CSS, typsnitt, nyheter, årets lopp och (vid behov) admin |
 | `src/site.js` | Nedräkning, lägen, meny, km-mätare, distansväljare, packlista |

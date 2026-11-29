@@ -555,6 +555,20 @@ await step("mobil 360 px: ingen sidledsscroll och läget tävlingsdag fungerar",
   await p.close();
 });
 
+await step("Till toppen syns längre ner och tar besökaren hela vägen upp", async () => {
+  const p = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  await p.goto(BASE);
+  assert(!(await p.isVisible("#to-top")), "Till toppen syns redan högst upp");
+  await p.evaluate(() => document.getElementById("resultat").scrollIntoView());
+  await p.waitForSelector("#to-top.show");
+  await p.waitForFunction(() => getComputedStyle(document.getElementById("to-top")).opacity === "1");
+  await p.click("#to-top");
+  await p.waitForFunction(() => scrollY === 0, null, { timeout: 5000 });
+  assert((await p.evaluate(() => document.activeElement.id)) === "hero-title", "fokus hamnar inte på rubriken");
+  await p.waitForFunction(() => !document.getElementById("to-top").classList.contains("show"));
+  await p.close();
+});
+
 await step("inbjudan nås från startsidan och ryms på en utskriven A4-sida", async () => {
   const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await p.goto(BASE);

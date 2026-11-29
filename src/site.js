@@ -75,8 +75,8 @@ function initMenu() {
 /* ---------- Km-mätare: varven följer sektionerna ---------- */
 function initRail() {
   const rail = $(".rail"), railKm = $("#rail-km"), railLap = $("#rail-lap"), mbar = $("#progress-mobile");
-  const marks = $$(".rail-mark"), navLinks = $$(".site-nav a");
-  const sectionIds = ["loppet", "seedning", "anmalan", "pm", "bana", "nyheter", "bilder", "resultat", "partners", "kontakt"];
+  const marks = $$(".rail-mark"), navLinks = $$(".site-nav a"), toTop = $("#to-top");
+  const sectionIds = ["loppet", "valkommen", "anmalan", "pm", "bana", "nyheter", "bilder", "resultat", "partners", "kontakt"];
   const lapAnchors = ["anmalan", "bana", "resultat"]; // 10,5 / 21 / 31,5 km
   const kmAt = (y, max) => {
     if (max <= 0) return 0;
@@ -102,11 +102,25 @@ function initRail() {
     let current = null;
     for (const id of sectionIds) { const s = document.getElementById(id); if (s && s.getBoundingClientRect().top < innerHeight * 0.35) current = id; }
     navLinks.forEach((a) => (a.getAttribute("href") === "#" + current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+    toTop.classList.toggle("show", scrollY > innerHeight * 0.8);
   };
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
   update();
+}
+
+/* ---------- Till toppen ---------- */
+// Utan JavaScript är knappen en vanlig länk till #top. Med JavaScript går den hela vägen upp
+// (även förbi raden med viktigt meddelande) och flyttar fokus till rubriken, som menylänkarna gör.
+function initToTop() {
+  $("#to-top").addEventListener("click", (e) => {
+    e.preventDefault();
+    scrollTo({ top: 0 });
+    const h = $("#hero-title");
+    h.setAttribute("tabindex", "-1");
+    h.focus({ preventScroll: true });
+  });
 }
 
 /* ---------- Distansväljare ---------- */
@@ -156,6 +170,7 @@ export function initSite() {
   onContent(applyPhase);
   initMenu();
   initRail();
+  initToTop();
   initDistances();
   initPacklist();
 }
