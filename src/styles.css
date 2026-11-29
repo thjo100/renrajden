@@ -425,6 +425,19 @@ details.archive summary { cursor: pointer; font-weight: 700; min-height: 44px; d
 details.archive .wax { display: grid; gap: 1rem; margin-top: .75rem; font-size: var(--s-sm); }
 details.archive h4 { margin: 0 0 .25rem; font: 700 var(--s-sm)/1.3 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
 
+/* Årets julklapp: mörkblått band med presentkortet (src/presentkort.css) lite på sned */
+.gift-band { background: var(--footer); color: #FFFFFF; overflow: hidden; }
+.gift-band.section + .section, .section + .gift-band { border-top: 0; }
+.gift-band h2 { color: #FFFFFF; }
+.gift-band .eyebrow { color: #FF9C9C; }
+.gift-band .section-intro { color: var(--footer-ink); }
+.gift-grid { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 900px) { .gift-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3.5rem; } }
+.gift-copy { display: grid; gap: 1rem; justify-items: start; }
+.gift-card { display: block; max-width: 36rem; transform: rotate(2deg); transition: transform .25s ease; }
+.gift-card:hover { transform: rotate(0deg) scale(1.02); }
+.gift-card .gc { box-shadow: 0 24px 48px rgba(0, 0, 0, .4); }
+
 /* Nyheter */
 .news-band { background: var(--hero); color: var(--hero-ink); }
 .news-band.section + .section, .section + .news-band { border-top: 0; }

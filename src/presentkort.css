@@ -1,0 +1,84 @@
+/* Presentkortet för en startplats: ett paket i Renenblått med västens vit-röd-vita rand som snöre,
+   en rosett där snörena korsas och en nummerlapp med distansen. Används på /julklapp (förhandsvisning
+   och utskrift) och i julklappsrutan på startsidan.
+   Allt mäts i cqw (procent av kortets bredd), så att kortet ser likadant ut i alla storlekar och på papper.
+   Kortet har alltid samma färger, även i mörkt läge, eftersom det är ett papperskort. */
+.gc-wrap { container-type: inline-size; width: 100%; }
+.gc {
+  --gc-blue: #005DB9; --gc-red: #E12627; --gc-navy: #0A2A52; --gc-soft: #DDE9F7; --gc-ren: #0F67C2;
+  --gc-side: 25cqw; --gc-rib: 4.4cqw; --gc-low: 21cqw;
+  position: relative; isolation: isolate; overflow: hidden;
+  aspect-ratio: 210 / 148;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--gc-rib) var(--gc-side);
+  grid-template-rows: minmax(0, 1fr) var(--gc-rib) var(--gc-low);
+  background: radial-gradient(120% 90% at 20% 0%, #0B6BCB 0%, var(--gc-blue) 55%, #00509F 100%);
+  color: #FFFFFF; border-radius: 1.6cqw;
+  font-family: var(--f-body, "Familjen Grotesk", system-ui, sans-serif);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  margin: 0;
+}
+.gc * { margin: 0; }
+
+/* Snöret: västens rand (vit 20 %, röd 60 %, vit 20 %) lodrätt och vågrätt */
+.gc-rib-v, .gc-rib-h { z-index: 1; }
+.gc-rib-v { grid-column: 2; grid-row: 1 / -1; background: linear-gradient(90deg, #FFFFFF 0 20%, var(--gc-red) 20% 80%, #FFFFFF 80%); }
+.gc-rib-h { grid-column: 1 / -1; grid-row: 2; background: linear-gradient(180deg, #FFFFFF 0 20%, var(--gc-red) 20% 80%, #FFFFFF 80%); }
+.gc-bow {
+  position: absolute; z-index: 3; width: 19cqw; height: auto;
+  left: calc(100% - var(--gc-side) - var(--gc-rib) / 2); top: calc(100% - var(--gc-low) - var(--gc-rib) / 2);
+  transform: translate(-50%, -46%); filter: drop-shadow(0 .5cqw .6cqw rgba(4, 24, 52, .35));
+}
+
+/* Bakgrund: renhuvudet och snöflingor */
+.gc-ren { position: absolute; z-index: 0; left: -5cqw; bottom: -9cqw; width: 40cqw; height: auto; color: var(--gc-ren); }
+.gc-snow { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; color: #FFFFFF; opacity: .22; pointer-events: none; }
+
+/* Övre vänstra fältet: rubriken */
+.gc-main {
+  grid-column: 1; grid-row: 1; z-index: 2; min-width: 0;
+  display: grid; align-content: center; justify-items: center; gap: 1.2cqw;
+  padding: 3cqw 3.5cqw 2.6cqw 5cqw; text-align: center;
+}
+.gc-kicker { justify-self: start; display: flex; align-items: center; gap: 1.4cqw; font: 600 1.45cqw/1.2 var(--f-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--gc-soft); }
+.gc-tag { background: var(--gc-red); color: #FFFFFF; padding: .7cqw 1.2cqw .6cqw; border-radius: .5cqw; font: 900 1.9cqw/1 var(--f-display, sans-serif); letter-spacing: .16em; }
+.gc-title { width: 100%; line-height: 0; margin-top: 2.2cqw; }
+.gc-title svg { display: block; width: 100%; height: auto; overflow: visible; color: #FFFFFF; }
+.gc-title text { font-family: var(--f-display, sans-serif); font-weight: 900; }
+.gc-date { font: 700 2.5cqw/1.15 var(--f-display, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
+.gc-where { font-size: 1.55cqw; line-height: 1.3; color: var(--gc-soft); margin-top: -.6cqw; }
+
+/* Övre högra fältet: nummerlappen med distansen */
+.gc-bib {
+  grid-column: 3; grid-row: 1; z-index: 2; align-self: center; justify-self: center;
+  position: relative; width: 19cqw; overflow: hidden; text-align: center;
+  background: #FFFFFF; color: var(--gc-navy); border-radius: 1.1cqw; padding-bottom: 1.6cqw;
+  transform: rotate(-4deg); box-shadow: 0 1.6cqw 3cqw rgba(4, 24, 52, .4);
+}
+.gc-bib::before, .gc-bib::after, .gc-bib i::before, .gc-bib i::after {
+  content: ""; position: absolute; width: 1.3cqw; height: 1.3cqw; border-radius: 50%;
+  background: var(--gc-blue); box-shadow: inset 0 .2cqw .3cqw rgba(0, 0, 0, .35);
+}
+.gc-bib::before { left: 1.1cqw; top: 4.4cqw; } .gc-bib::after { right: 1.1cqw; top: 4.4cqw; }
+.gc-bib i::before { left: 1.1cqw; bottom: 1.1cqw; } .gc-bib i::after { right: 1.1cqw; bottom: 1.1cqw; }
+.gc-bib-head { display: block; background: var(--gc-red); color: #FFFFFF; padding: .8cqw 1cqw; font: 900 1.6cqw/1.2 var(--f-display, sans-serif); letter-spacing: .16em; text-transform: uppercase; }
+.gc-bib-num { display: block; margin-top: 1.4cqw; font: 900 9cqw/.9 var(--f-display, sans-serif); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.gc-bib.long .gc-bib-num { font-size: 7cqw; margin-top: 2.2cqw; }
+.gc-bib-label { display: block; margin-top: .5cqw; font: 600 1.15cqw/1.3 var(--f-mono, monospace); letter-spacing: .1em; text-transform: uppercase; }
+.gc-bib-foot { display: block; margin: 1cqw 2.4cqw 0; padding-top: .8cqw; border-top: .25cqw dashed #C3D2E4; font-size: 1.25cqw; line-height: 1.25; }
+
+/* Nedre vänstra fältet: till, från och hälsningen */
+.gc-names {
+  grid-column: 1; grid-row: 3; z-index: 2; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: 1.1cqw 3cqw;
+  padding: 2cqw 3.5cqw 2.2cqw 5cqw;
+}
+.gc-names > p:not(.gc-msg) { display: grid; gap: .3cqw; min-width: 0; }
+.gc-names span { font: 600 1.3cqw/1.2 var(--f-mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--gc-soft); }
+.gc-names b { font: 900 3.5cqw/1 var(--f-display, sans-serif); letter-spacing: .03em; text-transform: uppercase; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gc-names b.empty { color: rgba(255, 255, 255, .55); }
+.gc-msg { grid-column: 1 / -1; font-size: 1.85cqw; line-height: 1.3; color: #FFFFFF; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gc-msg:empty { display: none; }
+
+/* Nedre högra fältet: OK Renens logotyp */
+.gc-logo { grid-column: 3; grid-row: 3; z-index: 2; align-self: center; justify-self: center; width: auto; height: 13cqw; --logo-bg: transparent; }

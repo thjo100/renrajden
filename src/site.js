@@ -165,9 +165,20 @@ function initPacklist() {
   count();
 }
 
+/* ---------- Årets julklapp: rutan visas i november och december, och med ?julklapp ---------- */
+function applyGift() {
+  const band = $("#julklapp");
+  if (!band) return;
+  const month = new Date().getMonth();
+  const season = month >= 10 || new URLSearchParams(location.search).has("julklapp");
+  band.hidden = !season || ev().status === "cancelled" || daysLeft() < 0;
+}
+
 export function initSite() {
   applyPhase();
   onContent(applyPhase);
+  applyGift();
+  onContent(applyGift);
   initMenu();
   initRail();
   initToTop();

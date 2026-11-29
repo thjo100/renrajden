@@ -75,6 +75,8 @@ npm run dev:emulator
 
 Öppna http://localhost:5173. Vid inloggning visar emulatorn ett låtsas-Google-fönster: välj **Add new account** och skriv adressen du gjorde till admin.
 
+Julklappsrutan på startsidan visas i november och december. Lägg till `?julklapp` i adressen för att se den andra tider.
+
 För att se lägena kring tävlingsdagen, lägg till `?lage=tavlingsvecka`, `?lage=tavlingsdag` eller `?lage=efter` i adressen.
 
 ## Bilder till Instagram
@@ -116,6 +118,9 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | `src/ui.js` | Gemensamma hjälpfunktioner, toast och dialoger |
 | `src/styles.css` | All design |
 | `src/inbjudan.js`, `src/inbjudan.css` | Typsnitt, utskriftsknapp och A4-layout för inbjudan |
+| `julklapp.html` | Årets julklapp på `/julklapp`: ge bort en startplats. Besökaren väljer distans och skriver presentkortet, betalar med Swish (belopp och meddelande ifyllda på telefon, QR-kod på dator) och knappen gör ett färdigt mejl till e-postadressen i Årets lopp. Kortet går att skriva ut eller spara som PDF |
+| `src/julklapp.js`, `src/julklapp.css`, `src/julklapp-mejl.js` | Förhandsvisningen av presentkortet, kontrollen av fälten, utskriften och texten i mejlet |
+| `src/presentkort.css` | Presentkortet (paketet med snöre, rosett och nummerlapp). Används på `/julklapp` och i julklappsrutan på startsidan, som visas i november och december (`applyGift` i `src/site.js`, förhandsvisa med `?julklapp`) |
 | `public/grafik/` | OK Renens logotyp (`okrenen-logo`, `-vit` och `-vit-rod`, som SVG och PNG), renhuvudet (`okrenen-ren`), originalet `okrenen-logoark.pdf` och Swish-QR-koden (`swish-qr.png` som den levererades, `swish-qr-kod.png` beskuren för sajten och inbjudan). Allt nås också på renrajden.se/grafik/ |
 | `public/bilder/` | Bilderna från gamla bloggen, en mapp per kategori (`foton`, `affischer`, `banor`, `sponsorer`, `seedning`), miniatyrer i `mini/` och listan `bilder.json` (fil, miniatyr, kategori, år, titel, mått). Listan visas tills en admin har sparat något i Bilder. Då kopieras den till samlingen `media`, och därefter läggs nya bilder in från adminläget, inte här |
 | `public/video/` | Filmen från Renrajden 2024 (720p) och dess stillbild |
@@ -150,6 +155,7 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | Lägga in årets resultat | Logga in som admin, gå till Resultat och välj **Lägg in resultat** på årets lopp |
 | Lägga till, ändra eller ta bort ett äldre år | Resultat → **+ Lägg till år**, eller **Redigera** och **Ta bort** vid året |
 | Ändra övrig text, PM eller inbjudans fasta text | `index.html` och `inbjudan.html` |
+| Ändra texten om julklappen, eller när rutan på startsidan visas | `julklapp.html` och rutan `#julklapp` i `index.html`. Mejlets text står i `src/julklapp-mejl.js`, och månaderna i `applyGift` i `src/site.js` |
 | Ändra färger eller layout | `src/styles.css` (färgerna är variabler överst) och färgerna överst i `src/inbjudan.css`. De utgår från OK Renens Renenblå `#005DB9` och Renenröd `#E12627` |
 | Byta Swishnummer | `SWISH_NUMBER` och `SWISH_DISPLAY` i `src/cms/render.js` (avgiftsraderna och numret i Swish-rutan), QR-kodens alt-text och PM-punkten i `index.html`, foten i `inbjudan.html` (numret och länken till Swish-appen) och bilden `public/grafik/swish-qr-kod.png`. I inbjudan är QR-koden ritad som vektor ur bilden, så den ritningen måste också göras om |
 | Lägga till en nyhetsetikett | Samma lista på tre ställen, se nedan |

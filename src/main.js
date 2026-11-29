@@ -8,6 +8,7 @@ import "@fontsource/familjen-grotesk/latin-700";
 import "@fontsource/jetbrains-mono/latin-400";
 import "@fontsource/jetbrains-mono/latin-600";
 import "./styles.css";
+import "./presentkort.css";
 
 import { $, store, initToast, initDialogs } from "./ui.js";
 import { initSite } from "./site.js";
