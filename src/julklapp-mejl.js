@@ -3,14 +3,11 @@ import { fmtDate, fmtKr, fmtNum, yearOf } from "./cms/model.js";
 import { SWISH_NUMBER } from "./cms/render.js";
 
 const clampDist = (e, dist) => Math.min(Math.max(0, dist), e.distances.length - 1);
-const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-
-/** Avgiften för distansen enligt årets lopp: föranmälan, eller efteranmälan efter sista anmälningsdag. */
-export const giftFee = (e, d, today = todayIso()) => (e.deadline && today > e.deadline ? d.lateFee : d.fee);
 
 /** Swish: belopp, meddelande (högst 50 tecken) och länk som öppnar appen med beloppet och meddelandet låsta. */
-export function giftSwish(e, { dist = 0, to = "" }, today) {
-  const d = e.distances[clampDist(e, dist)], fee = giftFee(e, d, today);
+export function giftSwish(e, { dist = 0, to = "" }) {
+  // Beloppet är startavgiften vid föranmälan för vald distans i årets lopp (adminläget, Årets lopp).
+  const d = e.distances[clampDist(e, dist)], fee = d.fee;
   const msg = ("RR julklapp - " + to).trim().replace(/\s*-$/, "").slice(0, 50);
   const href = `https://app.swish.nu/1/p/sw/?sw=${SWISH_NUMBER}&amt=${encodeURIComponent(fee)}&cur=SEK&msg=${encodeURIComponent(msg)}&edit=none&src=qr`;
   return { fee, amount: fmtKr(fee), msg, href };
@@ -21,9 +18,9 @@ export function giftSwish(e, { dist = 0, to = "" }, today) {
  * @param {object} e årets lopp (cleanEvent)
  * @param {{ dist: number, to: string, from: string, msg: string, info: string }} v
  */
-export function giftMail(e, { dist = 0, to = "", from = "", msg = "", info = "" }, today) {
+export function giftMail(e, { dist = 0, to = "", from = "", msg = "", info = "" }) {
   const d = e.distances[clampDist(e, dist)];
-  const swish = giftSwish(e, { dist, to }, today);
+  const swish = giftSwish(e, { dist, to });
   const y = yearOf(e.date);
   const subject = `Julklapp: startplats på Renrajden ${y}` + (to ? ` till ${to}` : "");
   const lines = [
