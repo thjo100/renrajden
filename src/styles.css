@@ -41,6 +41,7 @@
     --hero: #004A94; --hero-ink: #FFFFFF; --hero-soft: #C6D8EE; --reindeer: #1460AA;
     --red: #C81E1F; --red-text: #FF8A8A; --footer: #040D1A; --footer-ink: #A2B4CC;
     --focus: #FFFFFF; --control: #5A7BA6; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --logo-invert: 1;
     color-scheme: dark;
   }
 }
@@ -50,6 +51,7 @@
   --hero: #004A94; --hero-ink: #FFFFFF; --hero-soft: #C6D8EE; --reindeer: #1460AA;
   --red: #C81E1F; --red-text: #FF8A8A; --footer: #040D1A; --footer-ink: #A2B4CC;
   --focus: #FFFFFF; --control: #5A7BA6; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  --logo-invert: 1;
   color-scheme: dark;
 }
 
@@ -308,9 +310,17 @@ a:hover { text-decoration-thickness: 2px; }
 /* Seedningsvägen, för den som siktar på Vasaloppet */
 .seed { background: var(--ice); border-radius: var(--radius); padding: 1.5rem; scroll-margin-top: 5.5rem; }
 @media (min-width: 900px) { .seed { padding: 1.75rem 2rem; } }
-.seed-head { display: grid; gap: .375rem; margin-bottom: 1.5rem; max-width: 46rem; }
+.seed-head { display: grid; gap: 1.25rem; margin-bottom: 1.5rem; align-items: center; }
+@media (min-width: 700px) { .seed-head { grid-template-columns: minmax(0, 46rem) auto; justify-content: space-between; gap: 2rem; } }
+.seed-text { display: grid; gap: .375rem; }
 .seed-head .eyebrow { color: var(--red-text); }
 .seed-head h3 { font-size: var(--s-xl); }
+/* Vasaloppets logotyp (public/grafik/vasaloppet-logo.png, från vasaloppet.se) med länk till listan över seedningslopp */
+.seed-badge { display: grid; justify-items: center; gap: .5rem; justify-self: start; padding: .75rem 1rem; border-radius: var(--radius);
+  color: var(--text); text-decoration: none; font: 600 .75rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+@media (min-width: 700px) { .seed-badge { justify-self: end; } }
+.seed-badge img { display: block; width: 8.5rem; height: auto; filter: invert(var(--logo-invert, 0)); }
+.seed-badge:hover span { text-decoration: underline; }
 .path { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
 @media (min-width: 900px) { .path { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .path li { position: relative; padding: 0 0 1.75rem 3.75rem; counter-increment: step; }
