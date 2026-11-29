@@ -8,8 +8,10 @@ const clampDist = (e, dist) => Math.min(Math.max(0, dist), e.distances.length - 
 export function giftSwish(e, { dist = 0, to = "" }) {
   // Beloppet är startavgiften vid föranmälan för vald distans i årets lopp (adminläget, Årets lopp).
   const d = e.distances[clampDist(e, dist)], fee = d.fee;
-  const msg = ("RR julklapp - " + to).trim().replace(/\s*-$/, "").slice(0, 50);
-  const href = `https://app.swish.nu/1/p/sw/?sw=${SWISH_NUMBER}&amt=${encodeURIComponent(fee)}&cur=SEK&msg=${encodeURIComponent(msg)}&edit=none&src=qr`;
+  // Swish tillåter bara bokstäver, siffror, mellanslag och några skiljetecken i meddelandet, högst 50 tecken.
+  const name = String(to).replace(/[^\p{L}\p{N} .,:!?()'-]/gu, "").replace(/\s+/g, " ").trim();
+  const msg = ("RR julklapp - " + name).trim().replace(/\s*-$/, "").slice(0, 50).trim();
+  const href = `https://app.swish.nu/1/p/sw/?sw=${SWISH_NUMBER}&amt=${encodeURIComponent(fee)}&cur=SEK&msg=${encodeURIComponent(msg)}&edit=msg&src=qr`;
   return { fee, amount: fmtKr(fee), msg, href };
 }
 
