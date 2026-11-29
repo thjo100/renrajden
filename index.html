@@ -15,7 +15,7 @@
   <meta property="og:locale" content="sv_SE">
   <meta property="og:site_name" content="Renrajden">
   <meta property="og:title" content="{{cms:og-title}}">
-  <meta property="og:description" content="Seedningsgrundande klassiskt långlopp inför Vasaloppet. Arrangör: OK Renen, Luleå.">
+  <meta property="og:description" content="Klassiskt långlopp på Ormberget för alla, från motionär till elit. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.">
   <meta property="og:url" content="https://renrajden.se/">
   <!-- Årets lopp och resultatarkivet: de tomma platserna (cms) fylls från src/cms/ när sajten byggs, se scripts/vite-cms.mjs -->
   <script type="application/ld+json">{{cms:jsonld}}</script>
@@ -47,7 +47,7 @@
     <nav class="site-nav" id="site-nav" aria-label="Huvudmeny">
       <ul>
         <li><a href="#loppet">Loppet</a></li>
-        <li><a href="#seedning">Seedning</a></li>
+        <li><a href="#valkommen">För alla</a></li>
         <li><a href="#anmalan">Anmälan</a></li>
         <li><a href="#pm">PM &amp; tider</a></li>
         <li><a href="#bana">Bana &amp; före</a></li>
@@ -99,7 +99,7 @@
           </svg>
         </h1>
         <p class="hero-date" data-cms="hero-date"></p>
-        <p class="hero-lede">Seedningsgrundande långlopp inför Vasaloppet. Klassisk stil i dubbelspår, fyra varv runt Ormberget.</p>
+        <p class="hero-lede">Klassiskt långlopp för alla som gillar att åka skidor, från motionär till elit. Dubbelspår runt Ormberget, och du väljer själv hur många varv du åker.</p>
         <div class="hero-cta">
           <a class="btn btn-light" id="cta-1" href="#anmalan">Så anmäler du dig</a>
           <a class="btn btn-ghost" id="cta-2" href="#nyheter">Senaste nytt</a>
@@ -122,7 +122,7 @@
       <div class="section-head">
         <p class="eyebrow">Klassiskt långlopp · Luleå</p>
         <h2 id="loppet-h">Loppet</h2>
-        <p class="section-intro">Renrajden är OK Renens klassiska långlopp på Ormberget i Luleå. Resultatet är seedningsgrundande för Vasaloppet, så här kan du åka till dig ett bättre startled.</p>
+        <p class="section-intro">Renrajden är OK Renens klassiska långlopp på Ormberget i Luleå. Hit kommer motionärer, klubbåkare och elit för att åka långt i fina spår, var och en i sin egen takt.</p>
         <p data-admin-only hidden><button class="btn btn-quiet btn-sm" type="button" data-action="edit-event" data-focus="ev-date">Redigera årets lopp</button></p>
       </div>
       <dl class="facts" data-cms="facts"></dl>
@@ -131,21 +131,35 @@
     </div>
   </section>
 
-  <!-- SEEDNING -->
-  <section class="section" id="seedning" aria-labelledby="seed-h">
+  <!-- FÖR ALLA -->
+  <section class="section" id="valkommen" aria-labelledby="valkommen-h">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Från Ormberget till Sälen</p>
-        <h2 id="seed-h">Vägen till startledet</h2>
-        <p class="section-intro">Så går det till när ditt Renrajden-resultat blir seedning i Vasaloppet.</p>
+        <p class="eyebrow">Motionär eller elit</p>
+        <h2 id="valkommen-h">Välkommen i spåret</h2>
+        <p class="section-intro">De flesta som åker Renrajden gör det för att det är roligt att åka långt i fina spår, tillsammans med andra. Du behöver inte vara snabb. Det räcker att du vill åka.</p>
       </div>
-      <ol class="path">
-        <li><h3>Anmäl dig</h3><p>I SSF TA, eller efteranmälan på plats tävlingsdagen. <a href="#anmalan">Så anmäler du dig</a></p></li>
-        <li><h3>Betala</h3><p>Betala avgiften enligt instruktionerna, med Swish eller jämnt i sedlar på plats. <a href="#swish">Så betalar du</a></p></li>
-        <li><h3>Åk Renrajden</h3><p>Klassisk stil med stilkontrollanter längs banan och 83 % stavlängd.</p></li>
-        <li><h3>Vi skickar in resultatet</h3><p>Seedningen skickas till Vasaloppet.</p></li>
-        <li><h3>Kolla ditt startled</h3><p>Vasaloppet publicerar seedningstabellerna. <a class="ext" href="https://www.vasaloppet.se/lopp/skidlopp/vasaloppet/seedning/seedningstabeller/" target="_blank" rel="noopener">Seedningstabeller<span class="sr-only"> (öppnas i ny flik)</span></a></p></li>
-      </ol>
+      <ul class="welcome">
+        <li><h3>Välj hur långt du vill åka</h3><p>Alla åker samma slinga, bara olika många varv. Den kortaste distansen är ett enda varv, ett bra första långlopp. <a href="#loppet">Jämför distanserna</a></p></li>
+        <li><h3>Åk i din egen takt</h3><p>Du passerar stadion efter varje varv, så det är lätt för familj och vänner att heja. Vätskekontrollerna bjuder på varm sportdryck och vatten.</p></li>
+        <li><h3>Alla kan vinna något</h3><p>Lottningspriser dras på startnummer, så alla som åker har chans till pris, oavsett tid.</p></li>
+        <li><h3>Dusch och fika efteråt</h3><p>Varm dusch och ombyte vid stadion och sedvanlig fika till försäljning. Stanna gärna kvar till prisutdelningen.</p></li>
+      </ul>
+
+      <section class="seed" id="seedning" aria-labelledby="seed-h">
+        <div class="seed-head">
+          <p class="eyebrow">Från Ormberget till Sälen</p>
+          <h3 id="seed-h">Siktar du på Vasaloppet?</h3>
+          <p class="note">Renrajden är seedningsgrundande. Ditt resultat kan ge dig ett bättre startled i Vasaloppet, utan något extra krångel för dig.</p>
+        </div>
+        <ol class="path">
+          <li><h4>Anmäl dig</h4><p>I SSF TA, eller efteranmälan på plats tävlingsdagen. <a href="#anmalan">Så anmäler du dig</a></p></li>
+          <li><h4>Betala</h4><p>Betala avgiften enligt instruktionerna, med Swish eller jämnt i sedlar på plats. <a href="#swish">Så betalar du</a></p></li>
+          <li><h4>Åk Renrajden</h4><p>Klassisk stil med stilkontrollanter längs banan och 83 % stavlängd.</p></li>
+          <li><h4>Vi skickar in resultatet</h4><p>Seedningen skickas till Vasaloppet.</p></li>
+          <li><h4>Kolla ditt startled</h4><p>Vasaloppet publicerar seedningstabellerna. <a class="ext" href="https://www.vasaloppet.se/lopp/skidlopp/vasaloppet/seedning/seedningstabeller/" target="_blank" rel="noopener">Seedningstabeller<span class="sr-only"> (öppnas i ny flik)</span></a></p></li>
+        </ol>
+      </section>
     </div>
   </section>
 
@@ -415,6 +429,7 @@
     </div>
   </section>
   <div class="toast" id="toast" hidden><span id="toast-text"></span><span><button type="button" id="toast-action" hidden>Ångra</button><button type="button" id="toast-close" aria-label="Stäng meddelandet">×</button></span></div>
+  <a class="to-top" id="to-top" href="#top"><span aria-hidden="true">↑</span><span class="to-top-text">Till toppen</span></a>
   <div class="sr-only" id="sr-live" aria-live="polite"></div>
 </main>
 

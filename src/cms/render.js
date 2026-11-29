@@ -35,7 +35,7 @@ function facts(e) {
     `<div class="fact"><dt>Plats</dt><dd>${esc(e.venue)}<small>${esc(e.venueArea)}${map}</small></dd></div>`,
     `<div class="fact"><dt>Stil</dt><dd>Klassisk<small>Dubbelspår, stilkontroll längs banan</small></dd></div>`,
     `<div class="fact"><dt>Distanser</dt><dd>${esc(kms(e).join(" · "))} km<small>${esc(cap(joinList(lapWords, "eller")))} varv på samma slinga</small></dd></div>`,
-    `<div class="fact"><dt>Seedning</dt><dd>Vasaloppet<small>Seedningsgrundande lopp</small></dd></div>`,
+    `<div class="fact"><dt>För vem</dt><dd>Alla<small>Motionär eller elit · <a href="#seedning">Seedning till Vasaloppet</a></small></dd></div>`,
   ].join("");
 }
 
@@ -268,7 +268,7 @@ export function renderHead(c) {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     name: `Renrajden ${y}`,
-    description: "Seedningsgrundande klassiskt långlopp inför Vasaloppet.",
+    description: "Klassiskt långlopp på Ormberget i Luleå för alla, från motionär till elit. Seedningsgrundande för Vasaloppet.",
     sport: "Längdskidåkning",
     startDate: e.date,
     eventStatus: cancelled(e) ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
@@ -279,13 +279,13 @@ export function renderHead(c) {
   };
   return {
     title: `Renrajden ${y} – klassiskt långlopp på ${e.venueArea || "Ormberget, Luleå"}`,
-    description: `Renrajden ${fmtDate(e.date, { weekday: true })}${cancelled(e) ? " är inställt" : ""}: OK Renens klassiska långlopp på Ormberget i Luleå, seedningsgrundande för Vasaloppet. ${distances}.`,
+    description: `Renrajden ${fmtDate(e.date, { weekday: true })}${cancelled(e) ? " är inställt" : ""}: OK Renens klassiska långlopp på Ormberget i Luleå, för motionärer och elit. Seedningsgrundande för Vasaloppet. ${distances}.`,
     "og-title": `Renrajden ${y} – ${dayMonth(e)} på Ormberget`,
     jsonld: ld,
     "inv-title": `Inbjudan Renrajden ${y}`,
     "inv-description": `Inbjudan till Renrajden ${fmtDate(e.date, { weekday: true })} på Ormberget i Luleå. Distanser, avgifter och anmälan.`,
     "inv-og-title": `Inbjudan Renrajden ${y} – ${dayMonth(e)} på Ormberget`,
-    "inv-og-description": `${distances} klassiskt. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.`,
+    "inv-og-description": `${distances} klassiskt, för motionärer och elit. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.`,
     data: { source: c.source, event: e, years: c.years, partners: c.partners },
   };
 }
