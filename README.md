@@ -83,6 +83,7 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 
 - **Dagens**: ett inlägg (1080 × 1350) och en story (1080 × 1920) med nummerlappen och nedräkningen, datum, plats och ett "Visste du?" som byts varje dag.
 - **Veckans karusell**: 3 eller 4 bilder (1080 × 1350) som ritas som ett enda panorama. Spåret med km-skyltarna och fotona går över skarvarna, så bilden hänger ihop när man sveper. Rutorna: nedräkningen, distanserna, veckans nyhet (eller seedningen), anmälan. Efter loppet visas segrarna.
+- **Klipp ur filmen**: videoklipp på 5, 8 eller 10 sekunder, som Reels (9:16, 720 × 1280) eller inlägg (4:5, 864 × 1080). Utvalda scener ur filmen från 2024 med text över, och sist sajtens förstasida (sidhuvudet, heron med bågen, året, datumet, ingressen och nummerlappen) som flyger in och zoomar. Fem varianter: Starten, Drönaren, I spåret, Kämpaglöd och Snabbklipp. Scenerna och varianterna står i `SHOTS` och `CLIPS` i `src/sociala.js`. Klippen görs i webbläsaren (WebCodecs och mp4-muxer) som MP4 utan ljud, så att musik kan läggas till i Instagram. Ett klipp tar ungefär lika lång tid att göra som det är långt.
 - **Foton från**: Blandat, Bilder eller Filmen 2024 (stillbilder ur filmen överst i Bilder, valda sekunder i `FILM` i `src/sociala.js`). **Andra foton** byter foton och dagens fakta. Välj ett annat **Datum** för att förbereda inlägg i förväg.
 - Varje bild har **Kopiera** (som PNG till urklipp) och **Ladda ner** (JPEG). **Ladda ner alla** tar hela satsen i rätt ordning, och på mobilen delar **Dela till Instagram…** alla bilder på en gång. Ett förslag till text med hashtaggar går att ändra och kopiera.
 - Foton som admins laddat upp ligger i Cloud Storage. Kan de inte hämtas till canvasen (CORS) används nästa foto i stället, till exempel från gamla bloggen eller filmen.
@@ -102,6 +103,8 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | `src/admin.js` | Google-inloggning och hantering av nyheter |
 | `src/sociala.js` | Innehållet i bilderna till Instagram: nedräkning, lägen, veckans nyhet, dagens fakta, val av foton och stillbilder ur filmen, texten till inlägget |
 | `src/sociala-admin.js` | Adminknappen **Instagram**: ritar dagens inlägg (4:5) och story (9:16) och veckans karusell (3 eller 4 bilder som bildar ett panorama), med kopiera, ladda ner och dela |
+| `src/sociala-film.js` | Klippen ur filmen: scenerna, texten, förstasidan som flyger in och zoomar, och kodningen till MP4 |
+| `src/sociala-rita.js` | Gemensamma ritverktyg för bilderna och klippen: färger, typsnitt, text, logga och nummerlappen |
 | `src/cms-admin.js` | Adminläget för årets lopp, resultatarkivet och partnerna |
 | `src/admin-kit.js` | Gemensamt för adminformulären: fel, osparat, rader, bekräfta borttagning |
 | `src/cms/defaults.js` | Standardinnehållet för årets lopp, resultatarkivet och partnerna (används tills något sparats i Firestore) |

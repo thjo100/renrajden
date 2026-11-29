@@ -748,3 +748,10 @@ dialog.so-dlg { width: min(100% - 32px, 60rem); }
 .so-strip .so-card img { border-radius: 0; box-shadow: none; }
 .so-strip .so-card figcaption, .so-strip .so-btns { padding-inline: .5rem; }
 .so-label { align-self: center; font-weight: 700; font-size: var(--s-sm); }
+/* Klipp ur filmen */
+.so-clips { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.so-media { position: relative; overflow: hidden; border-radius: 6px; background: var(--footer); box-shadow: var(--shadow); max-height: 26rem; }
+.so-media canvas, .so-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.so-media canvas { opacity: .75; }
+.so-media-name { position: absolute; left: .75rem; right: .75rem; bottom: .75rem; color: #FFFFFF; font: 900 1.75rem/1 var(--f-display); text-transform: uppercase; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.so-about { font-size: var(--s-sm); color: var(--muted); }

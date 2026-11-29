@@ -27,7 +27,8 @@
     "@fontsource/big-shoulders-display": "5.3.0",
     "@fontsource/familjen-grotesk": "5.3.0",
     "@fontsource/jetbrains-mono": "5.3.0",
-    "firebase": "13.2.0"
+    "firebase": "13.2.0",
+    "mp4-muxer": "5.2.2"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

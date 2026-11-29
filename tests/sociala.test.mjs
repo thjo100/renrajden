@@ -91,3 +91,28 @@ test("foton från filmen, Bilder eller blandat", () => {
   assert.ok("frame" in mix[0] && "media" in mix[1] && "frame" in mix[2]);
   assert.ok("frame" in photoPlan([], 3, "s", "bilder")[0]); // inga foton i Bilder: filmen i stället
 });
+
+test("klippen: scenerna finns, ligger före slutskylten och fyller hela längden", async () => {
+  const { CLIPS, CLIP_LENGTHS, SHOTS, clipTimeline, clipName } = await import("../src/sociala.js");
+  const p = plan({ ...base, today: "2026-11-29" });
+  assert.ok(CLIPS.length >= 5);
+  assert.equal(new Set(CLIPS.map((c) => c.id)).size, CLIPS.length);
+  for (const c of CLIPS) {
+    assert.ok(c.shots.every((s) => SHOTS[s]), `${c.id}: okänd scen`);
+    assert.equal(c.text(p).length, 2);
+    for (const T of CLIP_LENGTHS) {
+      const t = clipTimeline(c, T);
+      assert.ok(T >= 5 && T <= 10);
+      assert.ok(Math.abs(t.film + t.poster - T) < 1e-9);
+      assert.ok(t.poster >= 2.2 && t.poster <= 4, `${c.id} ${T}: affischen ${t.poster} s`);
+      for (const s of t.segs) {
+        const [a, b] = SHOTS[s.shot];
+        assert.ok(s.from >= a && s.from + s.dur <= b + 0.011, `${c.id}: ${s.shot} går utanför scenen`);
+        assert.ok(s.from + s.dur < 24.1, "slutskylten får inte komma med");
+      }
+    }
+  }
+  assert.equal(clipName(p, CLIPS[0], "reel"), "renrajden-2026-11-29-starten-reels.mp4");
+  assert.equal(clipName(p, CLIPS[0], "post", "webm"), "renrajden-2026-11-29-starten-inlagg.webm");
+  assert.match(p.caption.clip, /^62 dagar kvar till Renrajden 2027!/);
+});

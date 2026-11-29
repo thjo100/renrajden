@@ -11,117 +11,11 @@ import { $, el, toast, openDialog, initDialog, todayIso } from "./ui.js";
 import { getContent } from "./cms/runtime.js";
 import { S as newsState } from "./news.js";
 import { getMedia, refreshMedia } from "./bilder.js";
-import { plan, slidesFor, photoPlan, fileName, SIZES, SLIDE_COUNTS, FILM, PHOTO_SOURCES } from "./sociala.js";
+import { plan, slidesFor, photoPlan, fileName, clipName, SIZES, SLIDE_COUNTS, FILM, PHOTO_SOURCES, CLIPS, CLIP_LENGTHS, CLIP_FORMATS, SHOTS } from "./sociala.js";
+import { C, F, font, fit, para, fitPara, dims, cover, shadow, noShadow, U, cache, loadImg, assets, bib, chip, eyebrow, blueBg } from "./sociala-rita.js";
 
-const C = {
-  blue: "#005DB9", deep: "#004A94", navy: "#0A2A52", red: "#E12627", white: "#FFFFFF",
-  soft: "#DDE9F7", ren: "#1F72C6", snow: "#F3F6FA", groove: "#C3D2E4", ink: "#0E1B2E",
-};
-const F = {
-  display: '"Big Shoulders Display", "Arial Narrow", sans-serif',
-  body: '"Familjen Grotesk", system-ui, sans-serif',
-  mono: '"JetBrains Mono", ui-monospace, monospace',
-};
 const SLIDE = SIZES.post[0], H = SIZES.post[1];
 const PAD = 96;
-
-/* ---------- Ritverktyg ---------- */
-function font(ctx, weight, size, fam, spacing = 0) {
-  ctx.font = `${weight} ${size}px ${fam}`;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = `${spacing}px`;
-}
-/** Största storlek (ner till min) där texten ryms på en rad. */
-function fit(ctx, text, weight, fam, max, width, spacing = 0, min = 12) {
-  let s = max;
-  for (; s > min; s -= 2) { font(ctx, weight, s, fam, spacing * s); if (ctx.measureText(text).width <= width) break; }
-  font(ctx, weight, s, fam, spacing * s);
-  return s;
-}
-function wrap(ctx, text, width) {
-  const out = [];
-  let line = "";
-  for (const w of String(text).split(/\s+/).filter(Boolean)) {
-    const t = line ? line + " " + w : w;
-    if (!line || ctx.measureText(t).width <= width) line = t; else { out.push(line); line = w; }
-  }
-  if (line) out.push(line);
-  return out;
-}
-/** Text på flera rader, med … om den inte ryms. Returnerar y under sista raden. */
-function para(ctx, text, x, y, width, lh, maxLines = 99) {
-  let ls = wrap(ctx, text, width);
-  if (ls.length > maxLines) {
-    ls = ls.slice(0, maxLines);
-    let last = ls[maxLines - 1] + "…";
-    while (ctx.measureText(last).width > width && last.includes(" ")) last = last.replace(/\s*\S+…$/, "…");
-    ls[maxLines - 1] = last;
-  }
-  ls.forEach((l, i) => ctx.fillText(l, x, y + i * lh));
-  return y + ls.length * lh;
-}
-/** Rubrik som krymper tills den ryms på högst maxLines rader och inom höjden. */
-function fitPara(ctx, text, { weight, fam, max, min, x, y, width, height, lh = 0.95, maxLines = 4, spacing = 0 }) {
-  let s = max;
-  for (; s > min; s -= 4) {
-    font(ctx, weight, s, fam, spacing * s);
-    const n = wrap(ctx, text, width).length;
-    if (n <= maxLines && n * s * lh <= height) break;
-  }
-  font(ctx, weight, s, fam, spacing * s);
-  return para(ctx, text, x, y + s * 0.82, width, s * lh, maxLines);
-}
-function rrect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
-}
-/** Som object-fit: cover, lite ovanför mitten så att huvuden kommer med. */
-/** Bredd och höjd för en bild eller en canvas (stillbild ur filmen). */
-const dims = (img) => [img.naturalWidth || img.width, img.naturalHeight || img.height];
-function cover(ctx, img, x, y, w, h) {
-  const [iw, ih] = dims(img), s = Math.max(w / iw, h / ih);
-  const sw = w / s, sh = h / s;
-  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) * 0.4, sw, sh, x, y, w, h);
-}
-function shadow(ctx, blur, dy, alpha = 0.35) {
-  ctx.shadowColor = `rgba(4, 24, 52, ${alpha})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = dy;
-}
-const noShadow = (ctx) => { ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; };
-const U = (s) => String(s).toLocaleUpperCase("sv");
-
-/* ---------- Filer: bilder, logga och renhuvud ---------- */
-const cache = new Map();
-function loadImg(src, cors) {
-  if (!cache.has(src)) {
-    cache.set(src, new Promise((resolve, reject) => {
-      const i = new Image();
-      if (cors) i.crossOrigin = "anonymous"; // filer i Storage: utan CORS går bilden inte att spara från canvasen
-      i.decoding = "async";
-      i.onload = () => resolve(i);
-      i.onerror = () => { cache.delete(src); reject(new Error(src)); };
-      i.src = src;
-    }));
-  }
-  return cache.get(src);
-}
-async function svg(url, w, h, recolor) {
-  const key = url + "|" + (recolor || "");
-  if (!cache.has(key)) {
-    cache.set(key, (async () => {
-      let t = await (await fetch(url)).text();
-      if (recolor) t = t.replace(/fill="#[0-9A-Fa-f]{6}"/g, `fill="${recolor}"`);
-      t = t.replace("<svg ", `<svg width="${w}" height="${h}" `);
-      return loadImg(URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })));
-    })());
-  }
-  return cache.get(key);
-}
-const assets = () => Promise.all([
-  svg("/grafik/okrenen-logo-vit-rod.svg", 203, 301),
-  svg("/grafik/okrenen-ren.svg", 1003, 1131, C.white),
-  ...["900 100px", "700 100px"].map((f) => document.fonts.load(`${f} ${F.display}`)),
-  ...["400 40px", "500 40px", "700 40px"].map((f) => document.fonts.load(`${f} ${F.body}`)),
-  ...["400 30px", "600 30px"].map((f) => document.fonts.load(`${f} ${F.mono}`)),
-]).then(([logo, ren]) => ({ logo, ren }));
 
 /* ---------- Stillbilder ur filmen ---------- */
 // Filmen ligger på sajten (samma adress), så stillbilderna går att spara från canvasen.
@@ -173,50 +67,10 @@ async function photos(n, seed, source) {
 }
 
 /* ---------- Delar som används i flera bilder ---------- */
-/** Nummerlappen, som nedräkningen på sidan. */
-function bib(ctx, p, x, y, w, h, rot) {
-  ctx.save();
-  ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot); ctx.translate(-w / 2, -h / 2);
-  shadow(ctx, 60, 30);
-  ctx.fillStyle = C.white; rrect(ctx, 0, 0, w, h, w * 0.035); ctx.fill();
-  noShadow(ctx);
-  ctx.save(); rrect(ctx, 0, 0, w, h, w * 0.035); ctx.clip();
-  const head = h * 0.12;
-  ctx.fillStyle = C.red; ctx.fillRect(0, 0, w, head);
-  ctx.restore();
-  ctx.textAlign = "center"; ctx.fillStyle = C.white;
-  fit(ctx, U(`Renrajden · ${p.year}`), 900, F.display, head * 0.52, w * 0.8, 0.12);
-  ctx.fillText(U(`Renrajden · ${p.year}`), w / 2, head * 0.68);
-  ctx.fillStyle = C.blue;
-  for (const [hx, hy] of [[0.06, head + w * 0.07], [0.94, head + w * 0.07], [0.06, h - w * 0.06], [0.94, h - w * 0.06]]) {
-    ctx.beginPath(); ctx.arc(w * hx, hy, w * 0.025, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = C.navy;
-  const s = fit(ctx, U(p.big), 900, F.display, h * 0.46, w * 0.8);
-  ctx.fillText(U(p.big), w / 2, head + h * 0.08 + s * 0.8);
-  ctx.fillStyle = C.ink;
-  fit(ctx, U(p.label), 600, F.mono, w * 0.07, w * 0.8, 0.1);
-  ctx.fillText(U(p.label), w / 2, h * 0.75);
-  ctx.strokeStyle = C.groove; ctx.lineWidth = Math.max(3, w * 0.008); ctx.setLineDash([w * 0.025, w * 0.02]);
-  ctx.beginPath(); ctx.moveTo(w * 0.12, h * 0.81); ctx.lineTo(w * 0.88, h * 0.81); ctx.stroke(); ctx.setLineDash([]);
-  fit(ctx, p.bibFoot, 500, F.body, w * 0.065, w * 0.8);
-  ctx.fillText(p.bibFoot, w / 2, h * 0.9);
-  ctx.restore();
-  ctx.textAlign = "left";
-}
 /** Den röd-vita randen från sidans hero, liggande. */
 function stripe(ctx, x, y, w) {
   ctx.fillStyle = C.white; ctx.fillRect(x, y, w, 48);
   ctx.fillStyle = C.red; ctx.fillRect(x, y + 10, w, 28);
-}
-function chip(ctx, text, x, y, align = "left") {
-  font(ctx, 600, 28, F.mono, 3);
-  const w = ctx.measureText(text).width + 40, x0 = align === "right" ? x - w : x;
-  ctx.fillStyle = C.red; ctx.fillRect(x0, y, w, 52);
-  ctx.fillStyle = C.white; ctx.fillText(text, x0 + 20, y + 36);
-}
-function eyebrow(ctx, text, x, y, color = C.soft) {
-  font(ctx, 600, 30, F.mono, 3); ctx.fillStyle = color; ctx.fillText(U(text), x, y);
 }
 function photoCard(ctx, img, cx, cy, maxW, maxH, rot) {
   const [iw, ih] = dims(img);
@@ -248,12 +102,6 @@ function badge(ctx, cx, cy, r, lines, rot = -0.12) {
   });
   ctx.restore();
 }
-function blueBg(ctx, w, h) {
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, C.blue); g.addColorStop(1, C.deep);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-}
-
 /* ---------- Dagens: inlägg 4:5 och story 9:16 ---------- */
 // Fotot överst, randen, nummerlappen över skarven och till höger namn, datum och plats.
 // Under nummerlappen dagens "Visste du?". Storyn håller texten borta från Instagrams fält upptill och nedtill.
@@ -451,7 +299,8 @@ const toBlob = (c, type = "image/jpeg", q = 0.92) => new Promise((res, rej) => c
 
 /* ---------- Dialogen ---------- */
 let D = null;
-const st = { mode: "day", date: "", slides: 4, source: "mix", round: 0, out: [], urls: [], plan: null, drawing: 0 };
+const st = { mode: "day", date: "", slides: 4, source: "mix", round: 0, out: [], urls: [], plan: null, drawing: 0,
+  format: "reel", seconds: 8, clips: new Map(), making: null, queue: [] };
 
 function seg(name, options, current, onPick) {
   const box = el("div", { class: "so-seg", role: "group", "aria-label": name });
@@ -466,13 +315,15 @@ function seg(name, options, current, onPick) {
 function build() {
   const live = el("p", { class: "sr-only", "aria-live": "polite", id: "so-live" });
   const date = el("input", { type: "date", id: "so-date", value: todayIso() });
-  date.addEventListener("change", () => { if (date.value) { st.date = date.value; draw(); } });
+  date.addEventListener("change", () => { if (date.value) { st.date = date.value; resetClips(false); draw(); } });
   const again = el("button", { class: "btn btn-quiet btn-sm", type: "button", id: "so-again", text: "Andra foton" });
   again.addEventListener("click", () => { st.round++; draw(); });
   const count = seg("Antal bilder i karusellen", SLIDE_COUNTS.map((n) => [n, `${n} bilder`]), st.slides, (v) => { st.slides = v; draw(); });
   count.id = "so-count";
   const source = seg("Foton från", PHOTO_SOURCES, st.source, (v) => { st.source = v; draw(); });
-  const mode = seg("Vilka bilder", [["day", "Dagens"], ["week", "Veckans karusell"]], st.mode, (v) => { st.mode = v; draw(); });
+  const mode = seg("Vilka bilder", [["day", "Dagens"], ["week", "Veckans karusell"], ["clips", "Klipp ur filmen"]], st.mode, (v) => { st.mode = v; draw(); });
+  const format = seg("Format", CLIP_FORMATS.map(([id, name]) => [id, name]), st.format, (v) => { st.format = v; resetClips(); });
+  const length = seg("Längd", CLIP_LENGTHS.map((n) => [n, `${n} s`]), st.seconds, (v) => { st.seconds = v; resetClips(); });
 
   const caption = el("textarea", { id: "so-caption", rows: "9", "aria-describedby": "so-caption-hint" });
   const copyText = el("button", { class: "btn btn-quiet btn-sm", type: "button", text: "Kopiera texten" });
@@ -491,7 +342,8 @@ function build() {
       mode,
       el("div", { class: "field so-date" }, el("label", { for: "so-date", text: "Datum" }), date),
       count),
-    el("div", { class: "so-controls" }, el("span", { class: "so-label", text: "Foton från" }), source, again),
+    el("div", { class: "so-controls", id: "so-photos" }, el("span", { class: "so-label", text: "Foton från" }), source, again),
+    el("div", { class: "so-controls", id: "so-clipopts", hidden: true }, el("span", { class: "so-label", text: "Format" }), format, el("span", { class: "so-label", text: "Längd" }), length),
     el("div", { class: "so-out", id: "so-out", "aria-busy": "true" }),
     el("div", { class: "so-actions" }, share, all),
     el("div", { class: "field" },
@@ -506,7 +358,7 @@ function build() {
     el("div", { class: "dlg-foot" }, el("button", { class: "btn btn-quiet", type: "button", "data-close": "", text: "Stäng" })));
   document.body.append(dlg);
   initDialog(dlg);
-  return { dlg, caption, share, all, out: $("#so-out", dlg), count, live, date };
+  return { dlg, caption, share, all, out: $("#so-out", dlg), count, live, date, photosRow: $("#so-photos", dlg), clipRow: $("#so-clipopts", dlg) };
 }
 
 const say = (t) => { D.live.textContent = ""; setTimeout(() => { D.live.textContent = t; }, 80); };
@@ -516,6 +368,10 @@ function freeUrls() { st.urls.forEach((u) => URL.revokeObjectURL(u)); st.urls = 
 async function draw() {
   const job = ++st.drawing;
   D.count.hidden = st.mode !== "week";
+  D.photosRow.hidden = st.mode === "clips";
+  D.clipRow.hidden = st.mode !== "clips";
+  D.share.closest(".so-actions").hidden = st.mode === "clips";
+  if (st.mode === "clips") { drawClips(job); return; }
   D.out.setAttribute("aria-busy", "true");
   D.out.replaceChildren(el("p", { class: "note", text: "Bilderna ritas…" }));
   try {
@@ -613,11 +469,128 @@ async function shareAll() {
   catch (e) { if (!e || e.name !== "AbortError") toast("Det gick inte att dela. Ladda ner bilderna i stället."); }
 }
 
+/* ---------- Klipp ur filmen (src/sociala-film.js) ---------- */
+let filmMod = null;
+const loadFilm = () => (filmMod ??= import("./sociala-film.js").catch((e) => { filmMod = null; throw e; }));
+const fmt = () => CLIP_FORMATS.find((f) => f[0] === st.format);
+const clipKey = (c) => `${c.id}|${st.format}|${st.seconds}|${st.date}`;
+
+/** Glömmer gjorda klipp när format, längd eller datum ändras. */
+function resetClips(redraw = true) {
+  if (st.making) st.making.cancel = true;
+  st.queue = [];
+  st.clips.forEach((x) => URL.revokeObjectURL(x.url));
+  st.clips.clear();
+  if (redraw && st.mode === "clips") draw();
+}
+
+function clipPlan() {
+  const c = getContent();
+  return plan({ event: c.event, years: c.years, news: newsState.news, today: st.date, round: st.round });
+}
+
+async function drawClips(job) {
+  const p = clipPlan();
+  st.plan = p;
+  D.caption.value = p.caption.clip;
+  let mod;
+  try { mod = await loadFilm(); }
+  catch { D.out.replaceChildren(el("p", { class: "note", text: "Klippen kunde inte laddas. Ladda om sidan och försök igen." })); D.out.removeAttribute("aria-busy"); return; }
+  if (job !== st.drawing) return;
+  if (!mod.canMakeClips()) {
+    D.out.replaceChildren(el("p", { class: "note", text: "Den här webbläsaren kan inte göra filmklipp. Använd Chrome, Edge eller Safari." }));
+    D.out.removeAttribute("aria-busy");
+    return;
+  }
+  const [, fname] = fmt();
+  const all = el("button", { class: "btn btn-red btn-sm", type: "button", id: "so-clips-all", text: "Skapa alla klipp" });
+  all.addEventListener("click", () => { st.queue = CLIPS.filter((c) => !st.clips.has(clipKey(c))); next(); });
+  D.out.replaceChildren(
+    el("p", { class: "note", text: `${st.seconds} sekunder, ${fname}. Utvalda scener ur filmen från ${FILM.year} med text, och sist sajtens förstasida som flyger in och zoomar. Ett klipp tar ungefär lika lång tid att göra som det är långt, ha fliken öppen under tiden. Klippen har inget ljud: lägg till musik i Instagram.` }),
+    el("div", {}, all),
+    el("div", { class: "so-grid so-clips" }, ...CLIPS.map((c) => clipCard(c))));
+  D.out.removeAttribute("aria-busy");
+}
+
+function clipCard(c) {
+  const [, fname, W, H] = fmt();
+  const card = el("figure", { class: "so-card so-clip", "data-clip": c.id });
+  const media = el("div", { class: "so-media", style: `aspect-ratio: ${W} / ${H}` });
+  const done = st.clips.get(clipKey(c));
+  if (done) {
+    media.append(el("video", { src: done.url, controls: true, muted: true, loop: true, playsinline: true, "aria-label": `Klippet ${c.name}` }));
+  } else {
+    // Stillbild ur klippets första scen som förhandsvisning
+    const [a, b] = SHOTS[c.shots[0]];
+    const cv = el("canvas", { width: String(Math.round(W / 2)), height: String(Math.round(H / 2)), "aria-hidden": "true" });
+    media.append(cv, el("span", { class: "so-media-name", text: c.name }));
+    frame(Math.round(((a + b) / 2) * 10) / 10).then((img) => cover(cv.getContext("2d"), img, 0, 0, cv.width, cv.height)).catch(() => {});
+  }
+  const status = el("p", { class: "md-status", "aria-live": "polite" });
+  const prog = el("progress", { class: "md-prog", max: "100", value: "0", hidden: true, "aria-label": `Skapar ${c.name}` });
+  const btns = el("div", { class: "so-btns" });
+  if (done) {
+    btns.append(el("a", { class: "btn btn-quiet btn-sm", href: done.url, download: done.name, text: "Ladda ner", "aria-label": `Ladda ner klippet ${c.name}` }));
+    const file = new File([done.blob], done.name, { type: done.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      const sh = el("button", { class: "btn btn-red btn-sm", type: "button", text: "Dela…", "aria-label": `Dela klippet ${c.name}` });
+      sh.addEventListener("click", async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (!e || e.name !== "AbortError") toast("Det gick inte att dela. Ladda ner klippet i stället."); } });
+      btns.append(sh);
+    }
+    if (done.ext !== "mp4") status.textContent = "Sparat som WebM. Instagram vill ha MP4: gör klippet i Chrome, Edge eller Safari.";
+  } else {
+    const make = el("button", { class: "btn btn-quiet btn-sm", type: "button", "data-make": c.id, text: "Skapa klipp", "aria-label": `Skapa klippet ${c.name}` });
+    make.addEventListener("click", () => { if (!st.queue.includes(c)) st.queue.push(c); next(); });
+    btns.append(make);
+  }
+  card.append(media,
+    el("figcaption", {}, el("b", { text: c.name }), el("span", { text: `${fname} · ${st.seconds} s` })),
+    el("p", { class: "so-about", text: c.about }), status, prog, btns);
+  card._ui = { status, prog, btns };
+  return card;
+}
+
+/** Gör klippen i kön, ett i taget. */
+async function next() {
+  if (st.making || !st.queue.length) return;
+  const c = st.queue.shift(), key = clipKey(c), job = { cancel: false };
+  st.making = job;
+  const card = () => D.out.querySelector(`[data-clip="${c.id}"]`);
+  const ui = () => card()?._ui;
+  const show = (text, pct) => { const u = ui(); if (!u) return; u.status.textContent = text; u.prog.hidden = pct == null; if (pct != null) u.prog.value = pct; };
+  if (ui()) {
+    const cancel = el("button", { class: "btn btn-quiet btn-sm", type: "button", text: "Avbryt", "aria-label": `Avbryt klippet ${c.name}` });
+    cancel.addEventListener("click", () => { job.cancel = true; st.queue = []; });
+    ui().btns.replaceChildren(cancel);
+  }
+  show("Förbereder filmen…", 0);
+  say(`Skapar klippet ${c.name}.`);
+  try {
+    const mod = await loadFilm();
+    const p = clipPlan();
+    const r = await mod.renderClip({
+      p, clip: c, seconds: st.seconds, format: fmt(), host: D.dlg,
+      onProgress: (x) => show(`Skapar … ${Math.round(x * 100)} %`, Math.round(x * 100)),
+      cancelled: () => job.cancel,
+    });
+    const name = clipName(p, c, st.format, r.ext);
+    st.clips.set(key, { blob: r.blob, url: URL.createObjectURL(r.blob), name, ext: r.ext, type: r.type });
+    say(`Klippet ${c.name} är klart.`);
+  } catch (e) {
+    if (!job.cancel) { toast(`Klippet ${c.name} kunde inte skapas. ${(e && e.message && !/^[a-z]+$/.test(e.message)) ? e.message : "Försök igen."}`); }
+  } finally {
+    st.making = null;
+    const old = card();
+    if (old && st.mode === "clips") old.replaceWith(clipCard(c));
+    if (st.queue.length && !job.cancel) next();
+  }
+}
+
 /** Öppnar dialogen. Anropas från admin.js. */
 export function openSociala() {
   if (!D) {
     D = build();
-    D.dlg.addEventListener("close", () => { st.drawing++; });
+    D.dlg.addEventListener("close", () => { st.drawing++; if (st.making) st.making.cancel = true; st.queue = []; });
   }
   st.date = D.date.value || todayIso();
   openDialog(D.dlg);

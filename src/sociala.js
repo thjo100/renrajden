@@ -62,6 +62,61 @@ export function pickPhotos(items, n, seed) {
  * Efter cirka 24 s kommer slutskylten med text, den används inte.
  */
 export const FILM = { src: "/video/renrajden-2024.mp4", year: 2024, frames: [2.5, 4.5, 8.2, 10.5, 12, 16.5, 18, 19.5, 22] };
+/**
+ * Scenerna i filmen (sekunder, mellan klippen i filmen). Efter 24,1 s kommer slutskylten med text.
+ * Uppmätt med ffmpeg (scendetektering) och kontrollerat för hand.
+ */
+export const SHOTS = {
+  stadion: [0.1, 2.0],   // drönare: startfältet uppställt på stadion
+  startled: [2.1, 4.9],  // starten från marken
+  dronstart: [5.0, 7.1], // drönare: startfältet sätter av
+  startled2: [7.2, 9.8], // starten från marken, åkarna i rörelse
+  skogen: [9.9, 11.85],  // drönare: spåret genom snöig skog
+  spar: [11.9, 13.85],   // åkare i skogen
+  vatska: [15.8, 17.7],  // åkare 176 dricker
+  akare: [17.8, 19.0],   // åkare 127
+  rosa: [19.1, 20.4],    // åkare i rosa i skogen
+  depa: [20.5, 24.0],    // depån, åkare 178
+};
+
+/**
+ * Klippen till Reels och inlägg. Alla slutar med affischen (inbjudan) som flyger in och zoomar.
+ * shots = scenerna i ordning (de används så långt tiden räcker), cut = ungefärlig längd per scen,
+ * text = två rader som läggs in över filmen, entry = varifrån affischen kommer.
+ */
+export const CLIPS = [
+  { id: "starten", name: "Starten", about: "Startfältet från marken och drönaren.", shots: ["startled", "dronstart", "startled2", "stadion"], cut: 1.8, entry: "bottom",
+    text: (p) => [p.phase === "before" || p.phase === "raceweek" ? `${p.big} ${p.label}` : p.big, p.dateLines[0]] },
+  { id: "dronaren", name: "Drönaren", about: "Ormberget uppifrån: stadion, startfältet och spåret.", shots: ["dronstart", "skogen", "stadion", "dronstart"], cut: 2, entry: "top",
+    text: (p) => [`${Math.max(...p.distances.map((d) => d.laps))} varv runt Ormberget`, `${p.lapKm} km per varv`] },
+  { id: "sparet", name: "I spåret", about: "Åkare i dubbelspåret genom skogen.", shots: ["spar", "rosa", "skogen", "akare"], cut: 1.8, entry: "right",
+    text: (p) => ["Klassiskt i dubbelspår", p.distances.map((d) => d.km).join(" · ") + " km"] },
+  { id: "kampen", name: "Kämpaglöd", about: "Vätskekontrollen och depån.", shots: ["vatska", "akare", "depa", "spar"], cut: 1.8, entry: "left",
+    text: () => ["Seedningsgrundande", "inför Vasaloppet"] },
+  { id: "snabb", name: "Snabbklipp", about: "Korta klipp i takt med nedräkningen.", shots: ["startled2", "skogen", "vatska", "rosa", "dronstart", "akare", "depa", "spar", "stadion", "startled"], cut: 0.6, entry: "slam",
+    text: (p) => [p.big, p.label] },
+];
+export const CLIP_LENGTHS = [5, 8, 10];
+export const CLIP_FORMATS = [["reel", "Reels 9:16", 720, 1280], ["post", "Inlägg 4:5", 864, 1080]];
+
+/**
+ * Tidslinjen för ett klipp på T sekunder: filmscenerna först, sedan affischen (poster sekunder).
+ * Varje scen tas från mitten av scenen och blir högst cut sekunder och aldrig längre än scenen.
+ */
+export function clipTimeline(clip, T) {
+  const film = T - Math.min(3.2, Math.max(2.2, T * 0.38));
+  const segs = [];
+  let left = film;
+  for (let i = 0; left >= 0.3 && i < 40; i++) {
+    const shot = clip.shots[i % clip.shots.length], [a, b] = SHOTS[shot];
+    const dur = Math.round(Math.min(clip.cut, b - a, left) * 100) / 100;
+    segs.push({ shot, from: Math.round(Math.max(a, (a + b) / 2 - dur / 2) * 100) / 100, dur });
+    left -= dur;
+  }
+  const used = segs.reduce((t, x) => t + x.dur, 0);
+  return { segs, film: used, poster: T - used, total: T };
+}
+
 export const PHOTO_SOURCES = [["mix", "Blandat"], ["bilder", "Bilder"], ["film", "Filmen 2024"]];
 
 /**
@@ -154,7 +209,7 @@ export function plan({ event: e, years = [], news = [], today, round = 0 }) {
     today, round,
     seed: `${today}/${round}`,
   };
-  p.caption = { day: dayCaption(p, e), week: weekCaption(p, e) };
+  p.caption = { day: dayCaption(p, e), week: weekCaption(p, e), clip: clipCaption(p) };
   return p;
 }
 
@@ -167,6 +222,14 @@ function dayCaption(p, e) {
   if (p.phase === "after") return `Tack alla åkare, funktionärer och publik för Renrajden ${p.year}! 💙❤️\n\nResultaten finns på renrajden.se.\n\n${HASHTAGS}`;
   const intro = p.days === 1 ? "I morgon är det Renrajden! ⛷️" : `${p.days} dagar kvar till Renrajden ${p.year}! ⛷️`;
   return `${intro}\n\n${p.dateLine.replace(` ${p.year}`, "")}. Klassiskt långlopp på Ormberget i Luleå: ${dist}. Seedningsgrundande för Vasaloppet.\n\nVisste du? ${p.fact}${p.signup.head === "Anmäl dig" ? `\n\n${p.signup.text}` : ""}\n\n${tail}`;
+}
+
+function clipCaption(p) {
+  const head = p.phase === "before" ? `${p.days} dagar kvar till Renrajden ${p.year}! ⛷️`
+    : p.phase === "raceweek" ? `Tävlingsvecka! Renrajden ${p.year} går ${p.dateLines[0].toLowerCase()}. ⛷️`
+      : p.phase === "raceday" ? `Idag är det Renrajden ${p.year}! ⛷️`
+        : p.phase === "after" ? `Tack för Renrajden ${p.year}! 💙❤️` : `Renrajden ${p.year} är inställt.`;
+  return `${head}\n\n${p.dateLine}, ${p.place}. Klassiskt långlopp på Ormberget, seedningsgrundande för Vasaloppet.\n\n🎬 Bilder från Renrajden ${FILM.year}.\n\n${tail}`;
 }
 
 function weekCaption(p, e) {
@@ -186,6 +249,9 @@ export function slidesFor(p, n) {
   if (n >= 4) return four;
   return ["cover", middle[0] || "distances", "signup"];
 }
+
+/** Filnamn för ett klipp, till exempel renrajden-2026-11-29-starten-reels.mp4 */
+export const clipName = (p, clip, format, ext = "mp4") => `renrajden-${p.today}-${clip.id}-${format === "reel" ? "reels" : "inlagg"}.${ext}`;
 
 /** Filnamn, till exempel renrajden-2026-11-29-inlagg.jpg eller renrajden-vecka-48-2av4.jpg */
 export const fileName = (p, kind, i = 0, n = 1) =>
