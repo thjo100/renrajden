@@ -239,7 +239,6 @@ a:hover { text-decoration-thickness: 2px; }
 .latest .wrap { display: flex; flex-wrap: wrap; gap: .25rem .875rem; align-items: baseline; padding-block: .875rem; }
 .latest-label { font: 600 var(--s-xs)/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #FF9C9C; }
 .latest a { color: #FFFFFF; font-weight: 700; }
-.latest time { color: var(--footer-ink); font-size: var(--s-sm); }
 
 /* ---------- Sections ---------- */
 .section { padding-block: 4.5rem; }

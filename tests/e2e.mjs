@@ -68,6 +68,7 @@ await step("besökare ser nyheter, senaste-remsan och resultatarkivet", async ()
   await page.waitForSelector(".news-card", { timeout: 10000 });
   assert((await page.locator("#news-list .news-card").count()) === 4, "fel antal nyhetskort");
   assert((await page.textContent("#latest-link")) === "Renrajden 2027", "senaste-remsan visar fel nyhet");
+  assert(!(await page.locator("#latest time").count()), "senaste-remsan visar ett datum som kan tas för tävlingsdagen");
   assert((await page.locator("#years > li").count()) === YEARS + 1, "resultatarkivet är inte statiskt renderat");
   assert(await page.evaluate(() => document.documentElement.lang === "sv"), "lang saknas");
   assert(await page.locator("#admin-bar").isHidden(), "adminraden syns för besökare");

@@ -122,14 +122,13 @@ export function renderNews() {
     else focusEl($("#news-h"));
   }
 
-  // Senaste nytt = nyaste datum, oavsett fäst.
+  // Senaste nytt = nyaste datum, oavsett fäst. Datumet visas inte i remsan, så att det inte tas för tävlingsdagen.
   const latest = [...S.news].sort((x, y) => String(y.date).localeCompare(String(x.date)))[0];
   $("#latest").hidden = !latest;
   if (latest) {
     const l = $("#latest-link");
     l.textContent = latest.title;
     l.href = document.getElementById("nyhet-" + latest.id) ? "#nyhet-" + latest.id : "#nyheter";
-    const t = $("#latest-date"); t.dateTime = latest.date; t.textContent = fmtDate(latest.date);
   }
 
   // Viktigt meddelande (t.ex. inställt lopp)
