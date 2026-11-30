@@ -11,8 +11,10 @@ import { $, el, toast, openDialog, initDialog, todayIso } from "./ui.js";
 import { getContent } from "./cms/runtime.js";
 import { S as newsState } from "./news.js";
 import { getMedia, refreshMedia } from "./bilder.js";
-import { plan, slidesFor, photoPlan, fileName, clipName, SIZES, SLIDE_COUNTS, FILM, PHOTO_SOURCES, CLIPS, CLIP_LENGTHS, CLIP_FORMATS, SHOTS } from "./sociala.js";
+import { plan, slidesFor, photoPlan, fileName, clipName, extraName, SIZES, SLIDE_COUNTS, FILM, PHOTO_SOURCES, CLIPS, CLIP_LENGTHS, CLIP_FORMATS, SHOTS, HISTORY_VIEWS } from "./sociala.js";
 import { C, F, font, fit, para, fitPara, dims, cover, shadow, noShadow, U, cache, loadImg, assets, bib, chip, eyebrow, blueBg } from "./sociala-rita.js";
+import { giftAd } from "./sociala-julklapp.js";
+import { winnersImage } from "./sociala-segrare.js";
 
 const SLIDE = SIZES.post[0], H = SIZES.post[1];
 const PAD = 96;
@@ -118,6 +120,7 @@ function single(p, a, photo, [w, h]) {
   ctx.drawImage(a.logo, 64, top, 101, 150);
   font(ctx, 600, 28, F.mono, 3); ctx.fillStyle = C.white;
   ctx.fillText("OK RENEN · LULEÅ", 190, top + 40);
+  ctx.fillStyle = C.soft; ctx.fillText(U(p.editionText), 190, top + 84);
   chip(ctx, U(p.kicker), w - 64, top, "right");
   stripe(ctx, 0, ph, w);
   // Renhuvudet svagt i bakgrunden, som på sidan
@@ -218,6 +221,9 @@ const SLIDES = {
     fit(ctx, U(p.dateLine), 700, F.display, 52, TW, 0.03);
     ctx.fillText(U(p.dateLine), PAD, 500);
     bib(ctx, p, PAD + 10, 560, 360, 470, -0.04);
+    // Upplagan som en stämpel bredvid nummerlappen, före fotot över skarven
+    const [n, e] = p.editionText.split(" ");
+    badge(ctx, 625, 650, 128, ["~RENRAJDEN", U(n), "~" + U(e)], 0.1);
   },
   distances(ctx, p) {
     eyebrow(ctx, "Klassisk stil · Dubbelspår", PAD, 150);
@@ -299,7 +305,7 @@ const toBlob = (c, type = "image/jpeg", q = 0.92) => new Promise((res, rej) => c
 
 /* ---------- Dialogen ---------- */
 let D = null;
-const st = { mode: "day", date: "", slides: 4, source: "mix", round: 0, out: [], urls: [], plan: null, drawing: 0,
+const st = { mode: "day", date: "", slides: 4, source: "mix", view: "list", round: 0, out: [], urls: [], plan: null, drawing: 0,
   format: "reel", seconds: 8, clips: new Map(), making: null, queue: [] };
 
 function seg(name, options, current, onPick) {
@@ -321,7 +327,9 @@ function build() {
   const count = seg("Antal bilder i karusellen", SLIDE_COUNTS.map((n) => [n, `${n} bilder`]), st.slides, (v) => { st.slides = v; draw(); });
   count.id = "so-count";
   const source = seg("Foton från", PHOTO_SOURCES, st.source, (v) => { st.source = v; draw(); });
-  const mode = seg("Vilka bilder", [["day", "Dagens"], ["week", "Veckans karusell"], ["clips", "Klipp ur filmen"]], st.mode, (v) => { st.mode = v; draw(); });
+  const mode = seg("Vilka bilder", [["day", "Dagens"], ["week", "Veckans karusell"], ["clips", "Klipp ur filmen"], ["gift", "Julklappen"], ["history", "Segrare"]], st.mode, (v) => { st.mode = v; draw(); });
+  const view = seg("Visa segrarna som", HISTORY_VIEWS, st.view, (v) => { st.view = v; draw(); });
+  view.id = "so-view";
   const format = seg("Format", CLIP_FORMATS.map(([id, name]) => [id, name]), st.format, (v) => { st.format = v; resetClips(); });
   const length = seg("Längd", CLIP_LENGTHS.map((n) => [n, `${n} s`]), st.seconds, (v) => { st.seconds = v; resetClips(); });
 
@@ -341,7 +349,7 @@ function build() {
     el("div", { class: "so-controls" },
       mode,
       el("div", { class: "field so-date" }, el("label", { for: "so-date", text: "Datum" }), date),
-      count),
+      count, view),
     el("div", { class: "so-controls", id: "so-photos" }, el("span", { class: "so-label", text: "Foton från" }), source, again),
     el("div", { class: "so-controls", id: "so-clipopts", hidden: true }, el("span", { class: "so-label", text: "Format" }), format, el("span", { class: "so-label", text: "Längd" }), length),
     el("div", { class: "so-out", id: "so-out", "aria-busy": "true" }),
@@ -358,7 +366,7 @@ function build() {
     el("div", { class: "dlg-foot" }, el("button", { class: "btn btn-quiet", type: "button", "data-close": "", text: "Stäng" })));
   document.body.append(dlg);
   initDialog(dlg);
-  return { dlg, caption, share, all, out: $("#so-out", dlg), count, live, date, photosRow: $("#so-photos", dlg), clipRow: $("#so-clipopts", dlg) };
+  return { dlg, caption, share, all, out: $("#so-out", dlg), count, view, live, date, photosRow: $("#so-photos", dlg), clipRow: $("#so-clipopts", dlg) };
 }
 
 const say = (t) => { D.live.textContent = ""; setTimeout(() => { D.live.textContent = t; }, 80); };
@@ -368,7 +376,8 @@ function freeUrls() { st.urls.forEach((u) => URL.revokeObjectURL(u)); st.urls = 
 async function draw() {
   const job = ++st.drawing;
   D.count.hidden = st.mode !== "week";
-  D.photosRow.hidden = st.mode === "clips";
+  D.view.hidden = st.mode !== "history";
+  D.photosRow.hidden = !["day", "week"].includes(st.mode);
   D.clipRow.hidden = st.mode !== "clips";
   D.share.closest(".so-actions").hidden = st.mode === "clips";
   if (st.mode === "clips") { drawClips(job); return; }
@@ -384,8 +393,24 @@ async function draw() {
       canvases = [single(p, a, ph1, SIZES.post), single(p, a, ph2 || ph1, SIZES.story)];
       items = [
         { title: "Inlägg", info: "4:5 · 1080 × 1350 px", name: fileName(p, "post") },
-        { title: "Story", info: "9:16 · 1080 × 1920 px", name: fileName(p, "story") },
+        { title: "Story", info: "9:16 · 1080 × 1920 px", name: fileName(p, "story"), story: true },
       ];
+    } else if (st.mode === "gift") {
+      canvases = [giftAd(p, a, SIZES.post), giftAd(p, a, SIZES.story)];
+      items = [
+        { title: "Inlägg", info: "4:5 · 1080 × 1350 px", name: extraName("julklapp", "post"), alt: "julklapp" },
+        { title: "Story", info: "9:16 · 1080 × 1920 px", name: extraName("julklapp", "story"), story: true, alt: "julklapp" },
+      ];
+    } else if (st.mode === "history") {
+      // 42 km och 21 km, som inlägg (en karusell på två bilder) och som story. En distans utan segrare hoppas över.
+      const dists = ["42", "21"].filter((d) => p.history[d].rows.some((r) => r.h || r.d || r.other));
+      canvases = []; items = [];
+      for (const [fmt, size, label] of [["post", SIZES.post, "4:5 · 1080 × 1350 px"], ["story", SIZES.story, "9:16 · 1080 × 1920 px"]]) {
+        for (const d of dists) {
+          canvases.push(winnersImage(p, a, d, st.view, size));
+          items.push({ title: `${d} km, ${fmt === "post" ? "inlägg" : "story"}`, info: label, name: extraName("segrare", fmt, d, st.view), story: fmt === "story", alt: `segrare-${d}` });
+        }
+      }
     } else {
       const n = st.slides;
       const imgs = await photos(n - 1, p.seed, st.source);
@@ -398,8 +423,9 @@ async function draw() {
     st.plan = p;
     st.out = items.map((it, i) => ({ ...it, canvas: canvases[i], blob: blobs[i] }));
     render();
-    D.caption.value = st.mode === "day" ? p.caption.day : p.caption.week;
-    say(st.mode === "day" ? "Dagens inlägg och story är klara." : `Veckans karusell med ${st.slides} bilder är klar.`);
+    D.caption.value = { day: p.caption.day, week: p.caption.week, gift: p.caption.gift, history: p.caption.history }[st.mode];
+    say({ day: "Dagens inlägg och story är klara.", week: `Veckans karusell med ${st.slides} bilder är klar.`,
+      gift: "Reklamen för julklappen är klar.", history: "Bilderna med segrarna är klara." }[st.mode]);
   } catch (e) {
     if (job !== st.drawing) return;
     D.out.replaceChildren(el("p", { class: "note", text: e && e.name === "SecurityError"
@@ -418,7 +444,7 @@ function render() {
     const copy = el("button", { class: "btn btn-quiet btn-sm", type: "button", text: "Kopiera", "aria-label": `Kopiera ${o.title.toLowerCase()}` });
     copy.addEventListener("click", () => copyImage(o));
     const dl = el("a", { class: "btn btn-quiet btn-sm", href: url, download: o.name, text: "Ladda ner", "aria-label": `Ladda ner ${o.title.toLowerCase()}` });
-    return el("figure", { class: "so-card" + (week ? " so-slide" : o.title === "Story" ? " so-story" : "") },
+    return el("figure", { class: "so-card" + (week ? " so-slide" : o.story ? " so-story" : "") },
       el("img", { src: url, alt: `${o.title}: ${altText(i)}`, width: o.canvas.width, height: o.canvas.height }),
       el("figcaption", {}, el("b", { text: o.title }), el("span", { text: o.info })),
       el("div", { class: "so-btns" }, copy, dl));
@@ -427,17 +453,23 @@ function render() {
   const nodes = [list];
   if (week) nodes.unshift(el("p", { class: "note", text: "Svep i raden för att se hur karusellen ser ut på Instagram. Lägg upp bilderna i ordning, 1 först." }));
   D.out.replaceChildren(...nodes);
-  D.all.textContent = week ? `Ladda ner alla ${st.out.length}` : "Ladda ner båda";
+  D.all.textContent = st.out.length === 2 ? "Ladda ner båda" : `Ladda ner alla ${st.out.length}`;
   const files = st.out.map((o) => new File([o.blob], o.name, { type: "image/jpeg" }));
   D.share.hidden = !(navigator.canShare && navigator.canShare({ files }));
 }
 
 function altText(i) {
   const p = st.plan;
-  if (st.mode === "day") return `${p.big} ${p.label}, Renrajden ${p.year}, ${p.dateLine}.`;
+  const alt = st.out[i] && st.out[i].alt;
+  if (alt === "julklapp") return `Årets julklapp: ge bort en startplats på Renrajden ${p.year}, ${p.dateLines[0].toLowerCase()}. Från ${p.gift.from}. ${p.gift.url}.`;
+  if (alt && alt.startsWith("segrare-")) {
+    const d = alt.slice(8), rows = p.history[d].rows.filter((r) => r.kind === "held" && (r.h || r.d || r.other));
+    return `Segrarna på ${d} km i Renrajden: ` + rows.map((r) => `${r.year} ${[r.h, r.d, r.other].filter(Boolean).join(" och ")}`).join(", ") + ".";
+  }
+  if (st.mode === "day") return `${p.big} ${p.label}, Renrajden ${p.year}, den ${p.editionText}, ${p.dateLine}.`;
   const kind = slidesFor(p, st.slides)[i];
   return {
-    cover: `Renrajden ${p.year}, ${p.big} ${p.label}.`, distances: "Välj distans: " + p.distances.map((d) => d.km + " km").join(", ") + ".",
+    cover: `Renrajden ${p.year}, den ${p.editionText}, ${p.big} ${p.label}.`, distances: "Välj distans: " + p.distances.map((d) => d.km + " km").join(", ") + ".",
     news: p.latest ? `Veckans nyhet: ${p.latest.title}.` : "", seedning: "Seedningsgrundande inför Vasaloppet.",
     winners: `Segrare ${p.year}.`, signup: `${p.signup.head}. ${p.signup.text}`,
   }[kind] || "";

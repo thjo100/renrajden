@@ -4,7 +4,7 @@
 // Vid bygget fyller fillHtml() platserna (scripts/vite-cms.mjs). I webbläsaren ritar
 // src/cms/runtime.js om de platser vars HTML har ändrats när färskt innehåll hämtats.
 // Allt som kommer från data passerar esc(), och länkar kontrolleras mot HTTPS/WEB.
-import { cap, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, yearOf, HTTPS, WEB } from "./model.js";
+import { cap, edition, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, ordinal, yearOf, HTTPS, WEB } from "./model.js";
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const NEW_TAB = " (öppnas i ny flik)";
@@ -107,6 +107,10 @@ const banaStats = (e) => {
 
 const cold = (e) => `<b>${fmtTemp(e.coldLimit)} °C</b><p class="note">Köldgräns: under ${fmtTemp(e.coldLimit)} °C får tävlingen inte genomföras. 2014 ställdes Renrajden in på grund av kyla.</p>`;
 
+/* ---------- Upplaga ---------- */
+/** "11:e upplagan", räknat ur resultatarkivet (edition i model.js). */
+export const editionText = (c) => `${ordinal(edition(c.event, c.years))} upplagan`;
+
 /* ---------- Resultatarkivet ---------- */
 function resultsEyebrow({ years }) {
   const held = years.filter((y) => y.status === "held").map((y) => y.year);
@@ -168,16 +172,16 @@ function yearItem(y) {
 }
 
 /** Årets lopp visas överst i arkivet tills resultatet för året har lagts in. */
-function nextYearItem(e) {
+function nextYearItem(e, ed) {
   const y = year(e);
-  const text = cancelled(e) ? `Inställt. Loppet var planerat till ${dayMonth(e)}.` : `${cap(dayMonth(e))}. Resultaten publiceras här samma dag.`;
+  const text = cancelled(e) ? `Inställt. Loppet var planerat till ${dayMonth(e)}.` : `${cap(dayMonth(e))}, ${ed}. Resultaten publiceras här samma dag.`;
   const links = [["Startlista", e.startListUrl], ["Liveresultat", e.liveResultsUrl]].filter(([, u]) => u).map(([label, url]) => ({ label, url }));
   return `<li class="year next-year" data-next-year="${y}"><span class="year-num">${y}</span><div class="year-body"><p>${esc(text)}</p>${yearLinks(links, y)}</div></li>`;
 }
 
 function years(c) {
   const hasCurrent = c.years.some((y) => y.year === year(c.event));
-  return (hasCurrent ? "" : nextYearItem(c.event)) + c.years.map(yearItem).join("");
+  return (hasCurrent ? "" : nextYearItem(c.event, editionText(c))) + c.years.map(yearItem).join("");
 }
 
 function historySide(c) {
@@ -237,6 +241,7 @@ export function renderSlots(c) {
   const e = c.event, mail = esc(e.email);
   return {
     "title-text": `Renrajden ${year(e)}`,
+    edition: esc(editionText(c)),
     year: String(year(e)),
     "hero-date": dateTime(e),
     "bib-head": `Renrajden · ${year(e)}`,
@@ -276,12 +281,12 @@ export function renderSlots(c) {
 
 /** Texter i <head> och den inbäddade datan. Värdena är oescapade, fillHtml() escapar dem. */
 export function renderHead(c) {
-  const e = c.event, y = year(e), distances = joinList(kms(e)) + " km";
+  const e = c.event, y = year(e), distances = joinList(kms(e)) + " km", ed = editionText(c);
   const ld = {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     name: `Renrajden ${y}`,
-    description: "Klassiskt långlopp på Ormberget i Luleå för alla, från motionär till elit. Seedningsgrundande för Vasaloppet.",
+    description: `Den ${ed} av Renrajden. Klassiskt långlopp på Ormberget i Luleå för alla, från motionär till elit. Seedningsgrundande för Vasaloppet.`,
     sport: "Längdskidåkning",
     startDate: e.date,
     eventStatus: cancelled(e) ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
@@ -296,9 +301,9 @@ export function renderHead(c) {
     "og-title": `Renrajden ${y} – ${dayMonth(e)} på Ormberget`,
     jsonld: ld,
     "inv-title": `Inbjudan Renrajden ${y}`,
-    "inv-description": `Inbjudan till Renrajden ${fmtDate(e.date, { weekday: true })} på Ormberget i Luleå. Distanser, avgifter och anmälan.`,
+    "inv-description": `Inbjudan till Renrajden ${fmtDate(e.date, { weekday: true })} på Ormberget i Luleå, den ${ed}. Distanser, avgifter och anmälan.`,
     "inv-og-title": `Inbjudan Renrajden ${y} – ${dayMonth(e)} på Ormberget`,
-    "inv-og-description": `${distances} klassiskt, för motionärer och elit. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.`,
+    "inv-og-description": `Den ${ed}. ${distances} klassiskt, för motionärer och elit. Seedningsgrundande för Vasaloppet. Arrangör: OK Renen, Luleå.`,
     "gift-title": `Ge bort en startplats på Renrajden ${y} – årets julklapp`,
     "gift-description": `Ge bort en startplats på Renrajden ${fmtDate(e.date, { weekday: true })} i julklapp. Välj distans, gör ett presentkort, betala med Swish och mejla oss, så ordnar vi resten.`,
     "gift-og-title": `Årets julklapp: en startplats på Renrajden ${y}`,

@@ -156,3 +156,17 @@ export const fmtTemp = (n) => (n < 0 ? "−" : "") + Math.abs(n);
 export const numWord = (n, one = "ett") => (n === 1 ? one : WORDS[n] ?? String(n));
 /** ["a", "b", "c"] → "a, b och c" */
 export const joinList = (items, conj = "och") => (items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " " + conj + " " + items[items.length - 1]);
+
+/* ---------- Upplaga ---------- */
+/** 1 → "1:a", 2 → "2:a", 3 → "3:e", 11 → "11:e", 21 → "21:a". */
+export function ordinal(n) {
+  const last2 = n % 100, last = n % 10;
+  return `${n}:${(last === 1 || last === 2) && last2 !== 11 && last2 !== 12 ? "a" : "e"}`;
+}
+
+/**
+ * Vilken upplaga årets lopp är: antalet genomförda år i resultatarkivet före årets lopp, plus ett.
+ * Inställda år räknas inte. Arkivet börjar med första loppet (2013), så 2027 blir den 11:e upplagan.
+ * Läggs ett äldre år till i arkivet ändras numret av sig självt.
+ */
+export const edition = (event, years) => years.filter((y) => y.status === "held" && y.year < yearOf(event.date)).length + 1;

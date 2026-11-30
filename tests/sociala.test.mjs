@@ -116,3 +116,58 @@ test("klippen: scenerna finns, ligger före slutskylten och fyller hela längden
   assert.equal(clipName(p, CLIPS[0], "post", "webm"), "renrajden-2026-11-29-starten-inlagg.webm");
   assert.match(p.caption.clip, /^62 dagar kvar till Renrajden 2027!/);
 });
+
+test("upplagan: 2027 är den 11:e, räknat ur arkivet", () => {
+  const p = plan({ ...base, today: "2026-11-30" });
+  assert.equal(p.edition, 11);
+  assert.equal(p.editionText, "11:e upplagan");
+  assert.match(p.caption.day, /Den 11:e upplagan!/);
+  assert.match(p.caption.week, /Den 11:e upplagan: 42, 21 eller 10,5 km/);
+  assert.match(p.caption.clip, /Den 11:e upplagan av det klassiska långloppet/);
+  // Ett år till i arkivet (genomfört) flyttar numret, ett inställt gör det inte
+  const more = [...c.years, { year: 2012, status: "held", winners: [] }, { year: 2011, status: "cancelled", winners: [] }];
+  assert.equal(plan({ ...base, years: more, today: "2026-11-30" }).edition, 12);
+});
+
+test("julklappen: avgifterna, dagar till jul och texten", () => {
+  const p = plan({ ...base, today: "2026-11-30" });
+  assert.deepEqual(p.gift.dists.map((d) => `${d.km}:${d.fee}`), ["42:500 kr", "21:300 kr", "10,5:200 kr"]);
+  assert.equal(p.gift.longest.km, "42");
+  assert.equal(p.gift.from, "200 kr");
+  assert.equal(p.gift.xmas, "24 dagar till jul");
+  assert.equal(plan({ ...base, today: "2026-12-23" }).gift.xmas, "1 dag till jul");
+  assert.equal(plan({ ...base, today: "2026-12-24" }).gift.xmas, "Idag är det julafton");
+  assert.equal(plan({ ...base, today: "2026-12-27" }).gift.toXmas, null);
+  assert.match(p.caption.gift, /^🎁 Årets julklapp: en startplats på Renrajden 2027!/);
+  assert.match(p.caption.gift, /renrajden\.se\/julklapp/);
+  assert.match(p.caption.gift, /#julklapp/);
+  assert.match(plan({ ...base, event: { ...c.event, status: "cancelled" }, today: "2026-12-01" }).caption.gift, /inställt/);
+});
+
+test("segrarna genom åren: 42 och 21 km, år utan tävling och årets lopp", async () => {
+  const { extraName } = await import("../src/sociala.js");
+  const p = plan({ ...base, today: "2026-11-30" });
+  const h = p.history;
+  assert.equal(h.first, 2013);
+  assert.equal(h.last, 2025);
+  assert.equal(h.held, 10);
+  const r42 = h[42].rows;
+  assert.deepEqual([r42[0].year, r42.at(-1).year], [2013, 2027]); // äldst först, årets lopp sist
+  assert.equal(r42.length, 15);
+  assert.deepEqual(r42.find((r) => r.year === 2025), { year: 2025, kind: "held", h: "Viktor Mäenpää", d: "Helena Lundkvist", other: "", km: 42, note: "" });
+  assert.equal(r42.find((r) => r.year === 2014).note, "Inställt på grund av kyla");
+  assert.equal(r42.find((r) => r.year === 2019).note, "Paus");
+  assert.equal(r42.at(-1).kind, "next");
+  assert.deepEqual(h[42].champs.map((x) => `${x.name} ${x.wins}`), ["Nina Lintzén 3", "Viktor Mäenpää 2"]);
+  const r24 = h[21].rows.find((r) => r.year === 2024);
+  assert.deepEqual([r24.h, r24.d], ["", "Ebba Rönnbäck"]);
+  assert.equal(h[21].champs.length, 0);
+  assert.match(p.caption.history, /Segrarna i Renrajden, 2013–2025\. 10 lopp/);
+  assert.match(p.caption.history, /Nina Lintzén har vunnit 42 km flest gånger: 3 segrar \(2016, 2018 och 2022\)/);
+  assert.match(p.caption.history, /Vem vinner den 11:e upplagan/);
+  // När resultatet för året lagts in kommer det inte med som "next"
+  const done = [{ year: 2027, status: "held", winners: [{ class: "H42", names: "A" }] }, ...c.years];
+  assert.equal(plan({ ...base, years: done, today: "2027-02-02" }).history[42].rows.at(-1).kind, "held");
+  assert.equal(extraName("julklapp", "post"), "renrajden-julklapp-inlagg.jpg");
+  assert.equal(extraName("segrare", "story", "42", "matrix"), "renrajden-segrare-42-matris-story.jpg");
+});

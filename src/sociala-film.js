@@ -195,7 +195,7 @@ function drawPoster(p, a, logo) {
   const x = 110, tw = W - x - 50;
   ctx.fillStyle = C.soft; font(ctx, 600, 28, F.mono, 4);
   // Punkten följer med ordet före vid radbrytningen, som på sajten
-  wrap(ctx, U(pageText(".hero .eyebrow", "Ormberget · Luleå · Klassisk stil · Arrangör OK Renen")).replace(/ ·/g, "\u0001·"), tw)
+  wrap(ctx, U(pageText(".hero .eyebrow", `${p.editionText} · Ormberget · Luleå · Klassisk stil · Arrangör OK Renen`)).replace(/ ·/g, "\u0001·"), tw)
     .slice(0, 2).forEach((l, i) => ctx.fillText(l.replace(/\u0001/g, " "), x, top + 110 + i * 40));
   ctx.fillStyle = C.white; font(ctx, 900, 140, F.display, 0);
   arcText(ctx, "RENRAJDEN", x + tw / 2 - 10, top + 1085, 760, 8);
@@ -240,7 +240,7 @@ function filmOverlay(ctx, p, a, clip, W, H, t, cutAge) {
   ctx.drawImage(a.logo, 46 * s, ly, 54 * s, 80 * s);
   font(ctx, 600, 20 * s, F.mono, 2 * s); ctx.fillStyle = C.white;
   ctx.fillText(U(`Renrajden ${p.year}`), 116 * s, ly + 30 * s);
-  ctx.fillStyle = C.soft; ctx.fillText("OK RENEN · LULEÅ", 116 * s, ly + 58 * s);
+  ctx.fillStyle = C.soft; ctx.fillText(U(`${p.editionText} · OK Renen`), 116 * s, ly + 58 * s);
 
   const [l1, l2] = clip.text(p).map(U);
   if (clip.id === "snabb") {
