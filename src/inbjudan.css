@@ -154,8 +154,8 @@ h1, h2, p, dl, dd, ol, ul { margin: 0; }
 .bottom :focus-visible { outline-color: #FFFFFF; }
 .contact { font-size: 9.5pt; line-height: 1.3; margin-top: 2mm; color: var(--navy-ink); white-space: nowrap; }
 .bottom .contact span { font: 600 7pt/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; margin-right: 2mm; color: var(--navy-ink); }
-/* På skärm står Swish bredvid, så frågeradens långa etikett får en egen rad. Vid utskrift döljs Swish och raden ryms. */
-@media screen and (min-width: 841px) { .bottom [data-cms="inv-mail"] span { display: block; margin: 0 0 .8mm; } }
+/* På skärm står Swish bredvid, så frågeradens långa etikett står på egen rad och bryts, så att sidfoten inte blir bredare. Vid utskrift döljs Swish och raden ryms. */
+@media screen and (min-width: 841px) { .bottom [data-cms="inv-mail"] span { display: block; max-width: 46mm; white-space: normal; margin: 0 0 .8mm; } }
 /* Meddelandet att skriva i Swish: "RR -" ordagrant (mono), "ditt namn" som platshållare */
 .msg { font: 600 9pt/1 var(--f-mono); word-spacing: -.3em; color: #FFFFFF; background: rgba(255, 255, 255, .13); border-radius: .8mm; padding: .5mm 1.6mm; white-space: nowrap; }
 .msg var { font: 400 9.5pt/1 var(--f-body); word-spacing: normal; color: var(--navy-ink); }
