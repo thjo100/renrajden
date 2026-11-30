@@ -140,6 +140,7 @@ test("distanser, avgifter och status följer innehållet", () => {
   assert.match(s["swish-fees"], /href="https:\/\/app\.swish\.nu\/1\/p\/sw\/\?sw=1230489575&amp;amt=1200&amp;cur=SEK&amp;msg=RR%20-%20&amp;edit=msg&amp;/, "på mobilen öppnar raden Swish med avgiften ifylld");
   assert.match(s["swish-num"], /amt=1200&amp;cur=SEK&amp;msg=RR%20-%20&amp;edit=amt,msg/, "numret öppnar Swish med längsta distansens avgift, som går att ändra");
   assert.match(s["inv-fees"], /<b>30 km<\/b> <span>3 varv<\/span>/);
+  assert.match(s["inv-know"], /Kvitto för friskvårdsbidraget på plats eller via mejl\./, "inbjudan berättar hur man får kvitto");
   assert.match(s.deadline, /inställt/);
   assert.match(s["hero-date"], /· Inställt$/);
   assert.match(s.years, /Inställt\. Loppet var planerat till lördag 30 januari\./);

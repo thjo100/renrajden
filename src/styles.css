@@ -371,6 +371,8 @@ a:hover { text-decoration-thickness: 2px; }
 .swish-fee i::after { content: " ›"; }
 a.swish-fee:active { background: var(--ice); }
 .swish-late { color: var(--muted); max-width: 52ch; }
+.swish-receipt { max-width: 52ch; padding-top: .75rem; border-top: 1px solid var(--line); }
+.swish-receipt b { color: var(--text); }
 .swish-num a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--line); }
 .swish-num { font: 900 2.25rem/1 var(--f-display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 @media (min-width: 700px) { .swish { grid-template-columns: auto minmax(0, 1fr); gap: 2rem; padding: 1.5rem 2rem 1.5rem 1.5rem; } }
