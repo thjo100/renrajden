@@ -238,7 +238,7 @@ function clipCaption(p) {
     : p.phase === "raceweek" ? `Tävlingsvecka! Renrajden ${p.year} går ${p.dateLines[0].toLowerCase()}. ⛷️`
       : p.phase === "raceday" ? `Idag är det Renrajden ${p.year}! ⛷️`
         : p.phase === "after" ? `Tack för Renrajden ${p.year}! 💙❤️` : `Renrajden ${p.year} är inställt.`;
-  return `${head}\n\n${p.dateLine}, ${p.place}. Klassiskt långlopp på Ormberget, seedningsgrundande för Vasaloppet.\n\n🎬 Bilder från Renrajden ${FILM.year}.\n\n${tail}`;
+  return `${head}\n\n${p.dateLine}, ${p.place}. Den ${p.editionText} av det klassiska långloppet på Ormberget, seedningsgrundande för Vasaloppet.\n\n🎬 Bilder från Renrajden ${FILM.year}.\n\n${tail}`;
 }
 
 function weekCaption(p, e) {

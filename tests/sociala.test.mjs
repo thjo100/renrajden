@@ -122,6 +122,8 @@ test("upplagan: 2027 är den 11:e, räknat ur arkivet", () => {
   assert.equal(p.edition, 11);
   assert.equal(p.editionText, "11:e upplagan");
   assert.match(p.caption.day, /Den 11:e upplagan!/);
+  assert.match(p.caption.week, /Den 11:e upplagan: 42, 21 eller 10,5 km/);
+  assert.match(p.caption.clip, /Den 11:e upplagan av det klassiska långloppet/);
   // Ett år till i arkivet (genomfört) flyttar numret, ett inställt gör det inte
   const more = [...c.years, { year: 2012, status: "held", winners: [] }, { year: 2011, status: "cancelled", winners: [] }];
   assert.equal(plan({ ...base, years: more, today: "2026-11-30" }).edition, 12);

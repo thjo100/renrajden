@@ -120,6 +120,7 @@ function single(p, a, photo, [w, h]) {
   ctx.drawImage(a.logo, 64, top, 101, 150);
   font(ctx, 600, 28, F.mono, 3); ctx.fillStyle = C.white;
   ctx.fillText("OK RENEN · LULEÅ", 190, top + 40);
+  ctx.fillStyle = C.soft; ctx.fillText(U(p.editionText), 190, top + 84);
   chip(ctx, U(p.kicker), w - 64, top, "right");
   stripe(ctx, 0, ph, w);
   // Renhuvudet svagt i bakgrunden, som på sidan
@@ -220,6 +221,9 @@ const SLIDES = {
     fit(ctx, U(p.dateLine), 700, F.display, 52, TW, 0.03);
     ctx.fillText(U(p.dateLine), PAD, 500);
     bib(ctx, p, PAD + 10, 560, 360, 470, -0.04);
+    // Upplagan som en stämpel bredvid nummerlappen, före fotot över skarven
+    const [n, e] = p.editionText.split(" ");
+    badge(ctx, 625, 650, 128, ["~RENRAJDEN", U(n), "~" + U(e)], 0.1);
   },
   distances(ctx, p) {
     eyebrow(ctx, "Klassisk stil · Dubbelspår", PAD, 150);
@@ -462,10 +466,10 @@ function altText(i) {
     const d = alt.slice(8), rows = p.history[d].rows.filter((r) => r.kind === "held" && (r.h || r.d || r.other));
     return `Segrarna på ${d} km i Renrajden: ` + rows.map((r) => `${r.year} ${[r.h, r.d, r.other].filter(Boolean).join(" och ")}`).join(", ") + ".";
   }
-  if (st.mode === "day") return `${p.big} ${p.label}, Renrajden ${p.year}, ${p.dateLine}.`;
+  if (st.mode === "day") return `${p.big} ${p.label}, Renrajden ${p.year}, den ${p.editionText}, ${p.dateLine}.`;
   const kind = slidesFor(p, st.slides)[i];
   return {
-    cover: `Renrajden ${p.year}, ${p.big} ${p.label}.`, distances: "Välj distans: " + p.distances.map((d) => d.km + " km").join(", ") + ".",
+    cover: `Renrajden ${p.year}, den ${p.editionText}, ${p.big} ${p.label}.`, distances: "Välj distans: " + p.distances.map((d) => d.km + " km").join(", ") + ".",
     news: p.latest ? `Veckans nyhet: ${p.latest.title}.` : "", seedning: "Seedningsgrundande inför Vasaloppet.",
     winners: `Segrare ${p.year}.`, signup: `${p.signup.head}. ${p.signup.text}`,
   }[kind] || "";
