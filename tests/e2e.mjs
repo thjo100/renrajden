@@ -617,6 +617,13 @@ await step("inbjudan nås från startsidan och ryms på en utskriven A4-sida", a
   // Inbjudan ska rymmas även med innehållet som admin sparade ovan.
   await p.waitForFunction(() => document.documentElement.dataset.cms === "db", null, { timeout: 10000 });
   await p.evaluate(() => document.fonts.ready);
+  // På skärm står Swish bredvid frågeraden i sidfoten. Inget får sticka ut till höger om arket.
+  for (const w of [1280, 900, 845]) {
+    await p.setViewportSize({ width: w, height: 900 });
+    const ut = await p.evaluate(() => { const r = document.querySelector(".sheet").getBoundingClientRect().right; return [...document.querySelectorAll(".bottom *")].filter((e) => !e.closest(".foot-wave") && e.getBoundingClientRect().right > r + 0.5).map((e) => e.className.baseVal ?? e.className); });
+    assert(ut.length === 0, `sidfoten sticker ut till höger om arket vid ${w} px: ${ut.join(", ")}`);
+  }
+  await p.setViewportSize({ width: 1280, height: 900 });
   // Utskriften räknas fram med webbläsarens utskriftsmotor.
   const pageCount = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
   const pages = pageCount(await p.pdf({ preferCSSPageSize: true, printBackground: true }));
