@@ -218,8 +218,7 @@ const invFees = (e) => e.distances.map((d) =>
   + `<td class="num price">${esc(fmtKr(d.fee))}</td><td class="num price late">${esc(fmtKr(d.lateFee))}</td></tr>`).join("");
 
 const invKnow = (e) => `<li>Stavar max 83 % av kroppslängden.</li><li>${esc(cap(waterText(e.waterPerLap)))} per varv.</li>`
-  + `<li>Prisutdelning direkt efter målgång och lottade priser på startnummer.</li>`
-  + `<li>Kvitto för friskvårdsbidraget på plats eller via mejl.</li><li>Köldgräns ${fmtTemp(e.coldLimit)} °C.</li>`;
+  + `<li>Prisutdelning direkt efter målgång och lottade priser på startnummer.</li><li>Köldgräns ${fmtTemp(e.coldLimit)} °C.</li>`;
 
 /* ---------- Platser på julklappssidan ---------- */
 // Distansvalet för presentkortet. Värdet är distansens plats i listan, src/julklapp.js läser resten ur innehållet.
@@ -265,7 +264,7 @@ export function renderSlots(c) {
     "inv-fees": invFees(e),
     "inv-deadline": e.deadline ? `Senast <b>${esc(fmtDate(e.deadline, { weekday: true }))}</b>.` : "Sista anmälningsdagen publiceras på renrajden.se.",
     "inv-know": invKnow(e),
-    "inv-mail": `<span>Frågor</span> <a href="mailto:${mail}">${mail}</a>`,
+    "inv-mail": `<span>Frågor och kvitto för friskvårdsbidrag</span> <a href="mailto:${mail}">${mail}</a>`,
     "gift-dist": giftDist(e),
     "gift-km": esc(fmtNum(e.distances[0].km)),
     "gift-laps": `${e.distances[0].laps} varv · ${esc(e.distances[0].classes)}`,
