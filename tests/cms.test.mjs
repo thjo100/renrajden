@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cleanContent, cleanEvent, cleanPartners, cleanYear, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
+import { cleanContent, cleanEvent, cleanPartners, cleanYear, edition, ordinal, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
 import { fillHtml, renderSlots, renderHead, swishUrl, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
 import { fromRest } from "../scripts/vite-cms.mjs";
 import { giftMail, giftSwish } from "../src/julklapp-mejl.js";
@@ -96,7 +96,7 @@ test("ogiltiga fält från databasen ersätts med standardvärden", () => {
 
 test("årets lopp visas överst i arkivet tills resultatet lagts in", () => {
   const before = renderSlots(defaults());
-  assert.match(before.years, /^<li class="year next-year" data-next-year="2027">.*Lördag 30 januari\. Resultaten publiceras här samma dag\./);
+  assert.match(before.years, /^<li class="year next-year" data-next-year="2027">.*Lördag 30 januari, 11:e upplagan\. Resultaten publiceras här samma dag\./);
   const after = renderSlots(cleanContent({ source: "db", event: DEFAULT_EVENT, years: [...DEFAULT_YEARS, { year: 2027, status: "held", date: "2027-01-30", links: [] }] }));
   assert.doesNotMatch(after.years, /next-year/);
   assert.match(after.years, /^<li class="year" data-year="2027">/);
@@ -242,4 +242,16 @@ test("julklappen: distansvalet, presentkortet och mejlet till arrangören", () =
   assert.equal(giftSwish(e, { to: "" }).msg, "RR julklapp");
   assert.ok(giftSwish(e, { to: "x".repeat(80) }).msg.length <= 50, "Swish tillåter högst 50 tecken i meddelandet");
   assert.match(giftMail(e, { dist: 99 }).body, /Distans: 10,5 km/, "en distans som inte finns blir den sista");
+});
+
+test("upplagan: ordningstal och var den står", () => {
+  assert.deepEqual([1, 2, 3, 10, 11, 12, 13, 21, 22, 101, 111].map(ordinal), ["1:a", "2:a", "3:e", "10:e", "11:e", "12:e", "13:e", "21:a", "22:a", "101:a", "111:e"]);
+  const c = cleanContent(null);
+  assert.equal(edition(c.event, c.years), 11);
+  assert.equal(renderSlots(c).edition, "11:e upplagan");
+  assert.match(renderSlots(c).years, /Lördag 30 januari, 11:e upplagan\./);
+  assert.match(renderHead(c)["inv-description"], /den 11:e upplagan/);
+  for (const f of ["index.html", "inbjudan.html", "julklapp.html"]) {
+    assert.match(fillHtml(readFileSync(f, "utf8"), c), /<span data-cms="edition">11:e upplagan<\/span>/, f);
+  }
 });

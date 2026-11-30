@@ -541,6 +541,25 @@ await step("admin tar fram dagens och veckans bilder och ett klipp till Instagra
   await ready(3);
   assert(await p.evaluate(() => { const d = document.querySelector("#sociala-dialog"); return d.scrollWidth <= d.clientWidth; }), "dialogen scrollar i sidled");
   await p.screenshot({ path: `${OUT}/instagram-mobil.png` });
+  // Reklam för julklappen: inlägg och story
+  await p.click("#sociala-dialog >> text=Julklappen");
+  await ready(2);
+  assert((await sizes()).join() === "1080x1350,1080x1920", "julklappens bilder har fel storlek: " + (await sizes()).join());
+  assert((await p.inputValue("#so-caption")).includes("renrajden.se/julklapp"), "texten om julklappen saknar adressen");
+  assert(await p.locator("#so-photos").isHidden(), "fotovalet syns för julklappen");
+  // Segrarna genom åren: 42 och 21 km som inlägg och story, som lista och som matris
+  await p.click("#sociala-dialog >> text=Segrare");
+  await ready(4);
+  assert((await sizes()).join() === "1080x1350,1080x1350,1080x1920,1080x1920", "segrarbilderna har fel storlek: " + (await sizes()).join());
+  let files = await p.$$eval("#so-out a[download]", (l) => l.map((a) => a.download));
+  assert(files.join() === "renrajden-segrare-42-lista-inlagg.jpg,renrajden-segrare-21-lista-inlagg.jpg,renrajden-segrare-42-lista-story.jpg,renrajden-segrare-21-lista-story.jpg", "fel filnamn: " + files.join());
+  assert((await p.getAttribute("#so-out img >> nth=0", "alt")).includes("2025 Viktor Mäenpää och Helena Lundkvist"), "alt-texten saknar segrarna");
+  assert((await p.inputValue("#so-caption")).includes("11:e upplagan"), "texten om segrarna saknar upplagan");
+  await p.click("#so-view >> text=Matris");
+  await ready(4);
+  files = await p.$$eval("#so-out a[download]", (l) => l.map((a) => a.download));
+  assert(files.every((f) => f.includes("-matris-")), "matrisen har fel filnamn: " + files.join());
+  assert(await p.evaluate(() => { const d = document.querySelector("#sociala-dialog"); return d.scrollWidth <= d.clientWidth; }), "segrarna scrollar i sidled");
   // Ett klipp ur filmen (5 s), som MP4
   await p.click("#sociala-dialog >> text=Klipp ur filmen");
   await p.click("#so-clipopts >> text=5 s");
@@ -617,6 +636,7 @@ await step("inbjudan nås från startsidan och ryms på en utskriven A4-sida", a
   // Inbjudan ska rymmas även med innehållet som admin sparade ovan.
   await p.waitForFunction(() => document.documentElement.dataset.cms === "db", null, { timeout: 10000 });
   await p.evaluate(() => document.fonts.ready);
+  assert((await p.textContent(".kicker")).includes("11:e upplagan"), "inbjudan saknar upplagan");
   // På skärm står Swish bredvid frågeraden i sidfoten. Inget får sticka ut till höger om arket.
   for (const w of [1280, 900, 845]) {
     await p.setViewportSize({ width: w, height: 900 });

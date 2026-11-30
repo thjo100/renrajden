@@ -4,11 +4,14 @@
 // "Dagens" = ett inlägg (4:5) och en story (9:16). "Veckans" = en karusell på 3 eller 4 bilder som
 // ritas som en enda bred bild (panorama) och delas i rutor, så att spåret och fotona fortsätter
 // från en ruta till nästa när man sveper.
-import { fmtDate, fmtNum, fmtKr, cap, joinList, yearOf } from "./cms/model.js";
+import { fmtDate, fmtNum, fmtKr, cap, joinList, yearOf, edition, ordinal } from "./cms/model.js";
+import { winDist, winSex } from "./cms/render.js";
 
 export const SIZES = { post: [1080, 1350], story: [1080, 1920] };
 export const SLIDE_COUNTS = [3, 4];
 export const HASHTAGS = "#renrajden #okrenen #vasaloppet #seedning #längdskidor #klassiskt #långlopp #luleå #ormberget";
+export const GIFT_HASHTAGS = "#julklapp #julklappstips #renrajden #okrenen #längdskidor #långlopp #luleå #ormberget";
+export const GIFT_URL = "renrajden.se/julklapp";
 
 /* ---------- Datum ---------- */
 const dayNum = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
@@ -148,6 +151,8 @@ export function facts(e, years) {
     `Start och mål på ${e.venue}.`,
   ];
   if (e.waterPerLap) list.push(`Det finns ${e.waterPerLap} vätskekontroller på varje varv.`);
+  const held = years.filter((y) => y.status === "held" && y.year < yearOf(e.date));
+  if (held.length) list.push(`Renrajden ${yearOf(e.date)} är den ${ordinal(held.length + 1)} upplagan. Första loppet gick ${Math.min(...held.map((y) => y.year))}.`);
   const last = years.find((y) => y.status === "held" && y.winners.length && y.year < yearOf(e.date));
   if (last) {
     const h = last.winners.find((w) => /^H\s*42/i.test(w.class)), d = last.winners.find((w) => /^D\s*42/i.test(w.class));
@@ -197,8 +202,10 @@ export function plan({ event: e, years = [], news = [], today, round = 0 }) {
   const factList = facts(e, years);
   const fact = factList[(dayNum(today) + round) % factList.length];
 
+  const ed = edition(e, years);
   const p = {
     phase, days, year, big, label, kicker, fact, signup, latest, winners,
+    edition: ed, editionText: `${ordinal(ed)} upplagan`,
     week: { ...week, no: weekNo },
     dateLine: `${raceDay} ${year} · Start kl ${e.startTime}`,
     dateLines: [`${raceDay} ${year}`, `Start kl ${e.startTime}`],
@@ -209,7 +216,9 @@ export function plan({ event: e, years = [], news = [], today, round = 0 }) {
     today, round,
     seed: `${today}/${round}`,
   };
-  p.caption = { day: dayCaption(p, e), week: weekCaption(p, e), clip: clipCaption(p) };
+  p.gift = giftPlan(e, today);
+  p.history = winnerHistory(e, years);
+  p.caption = { day: dayCaption(p, e), week: weekCaption(p, e), clip: clipCaption(p), gift: giftCaption(p), history: historyCaption(p) };
   return p;
 }
 
@@ -221,7 +230,7 @@ function dayCaption(p, e) {
   if (p.phase === "raceday") return `Idag är det Renrajden! ⛷️ Start kl ${e.startTime} på ${e.venue}. Kom och heja längs spåret på Ormberget!\n\n${tail}`;
   if (p.phase === "after") return `Tack alla åkare, funktionärer och publik för Renrajden ${p.year}! 💙❤️\n\nResultaten finns på renrajden.se.\n\n${HASHTAGS}`;
   const intro = p.days === 1 ? "I morgon är det Renrajden! ⛷️" : `${p.days} dagar kvar till Renrajden ${p.year}! ⛷️`;
-  return `${intro}\n\n${p.dateLine.replace(` ${p.year}`, "")}. Klassiskt långlopp på Ormberget i Luleå: ${dist}. Seedningsgrundande för Vasaloppet.\n\nVisste du? ${p.fact}${p.signup.head === "Anmäl dig" ? `\n\n${p.signup.text}` : ""}\n\n${tail}`;
+  return `${intro}\n\n${p.dateLine.replace(` ${p.year}`, "")}. Klassiskt långlopp på Ormberget i Luleå: ${dist}. Seedningsgrundande för Vasaloppet. Den ${p.editionText}!\n\nVisste du? ${p.fact}${p.signup.head === "Anmäl dig" ? `\n\n${p.signup.text}` : ""}\n\n${tail}`;
 }
 
 function clipCaption(p) {
@@ -239,7 +248,7 @@ function weekCaption(p, e) {
         : p.phase === "after" ? `Renrajden ${p.year} är avgjort. Tack alla som var med! 👉 Svep.`
           : `Renrajden ${p.year} är inställt.`;
   const news = p.latest ? `\n\nVeckans nyhet: ${p.latest.title}` : "";
-  return `${head}\n\n${p.dateLine}, ${p.place}. ${cap(joinList(kms(e), "eller"))} km i klassisk stil.${news}\n\n${p.signup.text}\n\n${tail}`;
+  return `${head}\n\n${p.dateLine}, ${p.place}. Den ${p.editionText}: ${joinList(kms(e), "eller")} km i klassisk stil.${news}\n\n${p.signup.text}\n\n${tail}`;
 }
 
 /** Rutorna i veckans karusell, i ordning. */
@@ -256,3 +265,96 @@ export const clipName = (p, clip, format, ext = "mp4") => `renrajden-${p.today}-
 /** Filnamn, till exempel renrajden-2026-11-29-inlagg.jpg eller renrajden-vecka-48-2av4.jpg */
 export const fileName = (p, kind, i = 0, n = 1) =>
   kind === "slide" ? `renrajden-vecka-${p.week.no}-${i + 1}av${n}.jpg` : `renrajden-${p.today}-${kind === "post" ? "inlagg" : "story"}.jpg`;
+
+/* ---------- Årets julklapp: reklam för presentkortet (/julklapp) ---------- */
+/** Dagar kvar till julafton, eller null efter julafton (och före november, då julklappen inte gäller än). */
+export function daysToChristmas(today) {
+  const y = Number(today.slice(0, 4)), d = daysBetween(today, `${y}-12-24`);
+  return d >= 0 && d <= 60 ? d : null;
+}
+
+/** Vad som står på reklamen för julklappen: distanserna med avgift, billigaste priset och dagar till jul. */
+export function giftPlan(e, today) {
+  const dists = e.distances.map((d) => ({ km: fmtNum(d.km), laps: d.laps, classes: d.classes, fee: fmtKr(d.fee) }));
+  const toXmas = daysToChristmas(today);
+  return {
+    dists,
+    from: fmtKr(Math.min(...e.distances.map((d) => d.fee))),
+    longest: dists[e.distances.reduce((best, d, i) => (d.km > e.distances[best].km ? i : best), 0)],
+    toXmas,
+    xmas: toXmas == null ? "" : toXmas === 0 ? "Idag är det julafton" : toXmas === 1 ? "1 dag till jul" : `${toXmas} dagar till jul`,
+    url: GIFT_URL,
+  };
+}
+
+function giftCaption(p) {
+  const g = p.gift;
+  if (p.phase === "cancelled") return `Renrajden ${p.year} är inställt, så i år blir det ingen startplats i julklapp. Läs mer på renrajden.se.\n\n${HASHTAGS}`;
+  const xmas = g.toXmas == null ? "" : g.toXmas === 0 ? " Det hinns fortfarande i dag!" : ` ${cap(g.xmas)}, och presentkortet är klart på en minut.`;
+  return `🎁 Årets julklapp: en startplats på Renrajden ${p.year}!\n\n`
+    + `Ge bort ${joinList(g.dists.map((d) => d.km), "eller")} km klassiskt på Ormberget, ${p.dateLines[0].toLowerCase()}. `
+    + `Välj distans, skriv kortet, betala med Swish och lägg presentkortet under granen. Från ${g.from}.${xmas}\n\n`
+    + `Gör presentkortet på ${g.url} (länk i bion) ⛷️🎄\n\n${GIFT_HASHTAGS}`;
+}
+
+/* ---------- Segrarna genom åren (resultatarkivet), 42 km och 21 km ---------- */
+export const HISTORY_DISTS = [["42", "42 km"], ["21", "21 km"]];
+export const HISTORY_VIEWS = [["list", "Lista"], ["matrix", "Matris"]];
+
+/** Kort text för ett år utan tävling: "Inställt på grund av kyla." → "Inställt på grund av kyla", "Paus. Klubben …" → "Paus". */
+const shortNote = (t) => (String(t).split(".")[0].trim() || "Ingen tävling");
+
+/**
+ * Segrarna år för år, per distans. rows har alla år från första till senaste i arkivet, äldst först:
+ * { year, kind: "held" | "cancelled" | "next", h, d, other, km, note }. Årets lopp kommer sist som "next"
+ * tills resultatet lagts in. champs = de som vunnit distansen mer än en gång, flest först.
+ */
+export function winnerHistory(e, years) {
+  const y0 = yearOf(e.date);
+  const sorted = [...years].sort((a, b) => a.year - b.year);
+  const held = sorted.filter((y) => y.status === "held");
+  const per = (dist) => {
+    const rows = sorted.map((y) => {
+      if (y.status === "cancelled") return { year: y.year, kind: "cancelled", h: "", d: "", other: "", km: 0, note: shortNote(y.text) };
+      const ws = y.winners.filter((w) => winDist(w.class) === dist);
+      const names = (sex) => ws.filter((w) => winSex(w.class) === sex).map((w) => w.names).join(", ");
+      const kms = [...new Set(ws.map((w) => Math.max(0, ...(w.class.match(/\d+/g) || []).map(Number))).filter(Boolean))];
+      return { year: y.year, kind: "held", h: names("H"), d: names("D"), other: ws.filter((w) => !winSex(w.class)).map((w) => w.names).join(", "), km: kms.length === 1 ? kms[0] : 0, note: "" };
+    });
+    if (!sorted.some((y) => y.year === y0) && e.status !== "cancelled") rows.push({ year: y0, kind: "next", h: "", d: "", other: "", km: 0, note: cap(fmtDate(e.date, { weekday: true, year: false })) });
+    const count = new Map();
+    rows.filter((r) => r.kind === "held").forEach((r) => [r.h, r.d, r.other].flatMap((n) => n.split(/,\s*/)).filter(Boolean)
+      .forEach((n) => count.set(n, [...(count.get(n) || []), r.year])));
+    const champs = [...count].filter(([, ys]) => ys.length > 1).map(([name, ys]) => ({ name, years: ys, wins: ys.length }))
+      .sort((a, b) => b.wins - a.wins || a.years[0] - b.years[0]);
+    return { rows, champs };
+  };
+  return {
+    first: held.length ? held[0].year : null,
+    last: held.length ? held[held.length - 1].year : null,
+    held: held.length,
+    edition: edition(e, years),
+    next: y0,
+    42: per("42"),
+    21: per("21"),
+  };
+}
+
+function historyCaption(p) {
+  const h = p.history;
+  if (!h.held) return `Segrarna i Renrajden publiceras på renrajden.se.\n\n${HASHTAGS}`;
+  const champ = (dist, label) => {
+    const c = h[dist].champs[0];
+    return c ? `${c.name} har vunnit ${label} flest gånger: ${c.wins} segrar (${joinList(c.years.map(String))}).` : "";
+  };
+  const champs = [champ("42", "42 km"), champ("21", "21 km")].filter(Boolean).join(" ");
+  const next = p.phase === "before" || p.phase === "raceweek"
+    ? `\n\nVem vinner den ${p.editionText}, ${p.dateLines[0].toLowerCase()}? ⛷️`
+    : "";
+  return `🏆 Segrarna i Renrajden, ${h.first}–${h.last}. ${h.held} lopp på Ormberget, 42 och 21 km klassiskt. 👉 Svep!`
+    + (champs ? `\n\n${champs}` : "") + next + `\n\nAlla resultat finns på renrajden.se (länk i bion)\n\n${HASHTAGS}`;
+}
+
+/** Filnamn för julklappen och segrarna: renrajden-julklapp-inlagg.jpg, renrajden-segrare-42-lista-story.jpg */
+export const extraName = (kind, format, dist = "", view = "") =>
+  `renrajden-${kind}${dist ? "-" + dist : ""}${view ? "-" + (view === "list" ? "lista" : "matris") : ""}-${format === "story" ? "story" : "inlagg"}.jpg`;
