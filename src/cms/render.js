@@ -264,7 +264,7 @@ export function renderSlots(c) {
     "inv-fees": invFees(e),
     "inv-deadline": e.deadline ? `Senast <b>${esc(fmtDate(e.deadline, { weekday: true }))}</b>.` : "Sista anmälningsdagen publiceras på renrajden.se.",
     "inv-know": invKnow(e),
-    "inv-mail": `<span>Frågor</span> <a href="mailto:${mail}">${mail}</a>`,
+    "inv-mail": `<span>Frågor och kvitto för friskvårdsbidrag</span> <a href="mailto:${mail}">${mail}</a>`,
     "gift-dist": giftDist(e),
     "gift-km": esc(fmtNum(e.distances[0].km)),
     "gift-laps": `${e.distances[0].laps} varv · ${esc(e.distances[0].classes)}`,
