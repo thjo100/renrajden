@@ -349,6 +349,18 @@ body[data-phase="after"] .dist-cta { display: none; }
 .routes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .route { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; display: grid; gap: .75rem; align-content: start; }
 .route-tag { justify-self: start; }
+/* Föranmälan i två steg: anmäl dig, betala. På bred skärm bredvid varandra. */
+.steps { display: grid; gap: 1rem; }
+@media (min-width: 1100px) { .steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); align-items: start; } }
+.step-tag { display: flex; align-items: center; gap: .625rem; font: 600 var(--s-xs)/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.route .step-tag, .swish .step-tag { color: var(--red-text); }
+.step-tag b { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--red); color: #FFFFFF; font: 900 1.25rem/1 var(--f-display); letter-spacing: 0; }
+.andra-satt { display: grid; gap: 1rem; margin-top: 2.5rem; }
+/* Efter sista anmälningsdag ligger efteranmälan först, och av stegen är bara betalningen kvar. */
+.andra-satt:has(+ .steps) { margin-top: 0; }
+.andra-satt + .steps { margin-top: 2.5rem; }
+body:is([data-registration="closed"], [data-registration="over"]) :is(#steg-1, #swish .step-tag b) { display: none; }
+body:is([data-registration="closed"], [data-registration="over"]) .steps { grid-template-columns: minmax(0, 1fr); }
 .route h3 { font-size: var(--s-xl); }
 .route p { color: var(--muted); }
 .pending { display: flex; gap: .5rem; align-items: center; font-size: var(--s-sm); color: var(--text); background: var(--ice); padding: .75rem .875rem; border-radius: var(--radius); }
@@ -357,7 +369,7 @@ body[data-phase="after"] .dist-cta { display: none; }
 
 /* Swish: QR-kod på stor skärm, knapp som öppnar appen på telefon */
 .swish {
-  margin-top: 1rem; display: grid; gap: 1.5rem; align-items: center;
+  display: grid; gap: 1.5rem; align-items: start;
   background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--red); border-radius: var(--radius);
   padding: 1.5rem;
 }
@@ -491,6 +503,10 @@ details.archive h4 { margin: 0 0 .25rem; font: 700 var(--s-sm)/1.3 var(--f-mono)
 /* Resultat */
 .years { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--text); }
 .year { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .5rem 1.25rem; padding: 1rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+/* Äldre år är hopfällda tills besökaren trycker på knappen (src/site.js). I adminläget visas alla. */
+#resultat[data-folded]:not(:has(.year-admin)) .year:nth-child(n+5) { display: none; }
+#resultat:has(.year-admin) .years-more { display: none; }
+.years-more { margin-top: 1.25rem; }
 .year-num { font: 900 2.25rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .year.cancelled .year-num { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--red); }
 .year-body { display: grid; gap: .5rem; min-width: 0; }

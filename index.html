@@ -181,38 +181,44 @@
         <p data-admin-only hidden><button class="btn btn-quiet btn-sm" type="button" data-action="edit-event" data-focus="ev-deadline">Redigera anmälan och avgifter</button></p>
       </div>
       <dl class="stat-row fees-row" data-cms="fees"></dl>
-      <div class="routes">
-        <article class="route">
-          <span class="chip chip-red route-tag">Föranmälan</span>
-          <h3>I SSF TA</h3>
-          <p>Anmäl dig i Svenska Skidförbundets tävlingsadministration.</p>
+      <!-- Föranmälan i två steg. Efter sista anmälningsdag flyttar src/site.js upp #andra-satt, där efteranmälan finns. -->
+      <div class="steps" id="steg">
+        <article class="route" id="steg-1">
+          <p class="step-tag"><b>1</b> Föranmälan</p>
+          <h3>Anmäl dig i SSF TA</h3>
+          <p>SSF TA är Svenska Skidförbundets tävlingsadministration.</p>
           <div data-cms="registration"></div>
           <p>Betala sedan startavgiften med <a href="#swish">Swish</a>, eller jämnt i sedlar på plats.</p>
         </article>
-        <article class="route">
-          <span class="chip route-tag">Efter sista anmälningsdag</span>
-          <h3>Efteranmälan på plats</h3>
-          <p>Efteranmäl dig på plats tävlingsdagen, senast kl 09:30. Betala med <a href="#swish">Swish</a> eller jämnt i sedlar. Ta med ditt Vasa-ID.</p>
-        </article>
-        <article class="route">
-          <span class="chip chip-outline route-tag">I sista hand</span>
-          <h3>Mejla oss</h3>
-          <p>Fungerar inget av ovanstående? Mejla oss så hjälper vi dig.</p>
-          <p><span data-cms="mail"></span></p>
-        </article>
+        <section class="swish" id="swish" aria-labelledby="swish-h">
+          <img class="swish-qr" src="/grafik/swish-qr-kod.png" width="363" height="363" alt="QR-kod för Swish till OK Renen, 123 048 95 75">
+          <div class="swish-body">
+            <p class="step-tag"><b>2</b> Betalning</p>
+            <h3 id="swish-h">Betala med Swish</h3>
+            <p class="swish-how"><span class="swish-scan">Skanna koden med Swish-appen, eller swisha till numret.</span><span class="swish-tap">Tryck på din distans så öppnas Swish med avgiften ifylld, eller swisha till numret.</span> Skriv <span class="swish-msg">RR&nbsp;-&nbsp;<var>ditt namn</var></span> i meddelandet.</p>
+            <ul class="swish-fees" aria-label="Avgifter" data-cms="swish-fees"></ul>
+            <p class="swish-num" data-cms="swish-num"></p>
+            <p class="note swish-late">Efteranmäler du dig på plats swishar du efteranmälningsavgiften till numret. Det går också att betala kontant, med jämna belopp i sedlar.</p>
+            <p class="note swish-receipt" id="friskvard"><b>Kvitto för friskvårdsbidraget.</b> Startavgiften går ofta att ta på friskvårdsbidraget från jobbet, fråga din arbetsgivare vad som gäller. Vill du ha kvitto mejlar du <span data-cms="mail"></span> med ditt namn och din distans, så skickar vi det. Du kan också få kvittot direkt i sekretariatet tävlingsdagen.</p>
+          </div>
+        </section>
       </div>
-      <section class="swish" id="swish" aria-labelledby="swish-h">
-        <img class="swish-qr" src="/grafik/swish-qr-kod.png" width="363" height="363" alt="QR-kod för Swish till OK Renen, 123 048 95 75">
-        <div class="swish-body">
-          <p class="eyebrow">Betalning</p>
-          <h3 id="swish-h">Betala med Swish</h3>
-          <p class="swish-how"><span class="swish-scan">Skanna koden med Swish-appen, eller swisha till numret.</span><span class="swish-tap">Tryck på din distans så öppnas Swish med avgiften ifylld, eller swisha till numret.</span> Skriv <span class="swish-msg">RR&nbsp;-&nbsp;<var>ditt namn</var></span> i meddelandet.</p>
-          <ul class="swish-fees" aria-label="Avgifter" data-cms="swish-fees"></ul>
-          <p class="swish-num" data-cms="swish-num"></p>
-          <p class="note swish-late">Efteranmäler du dig på plats swishar du efteranmälningsavgiften till numret. Det går också att betala kontant, med jämna belopp i sedlar.</p>
-          <p class="note swish-receipt" id="friskvard"><b>Kvitto för friskvårdsbidraget.</b> Startavgiften går ofta att ta på friskvårdsbidraget från jobbet, fråga din arbetsgivare vad som gäller. Vill du ha kvitto mejlar du <span data-cms="mail"></span> med ditt namn och din distans, så skickar vi det. Du kan också få kvittot direkt i sekretariatet tävlingsdagen.</p>
+      <div class="andra-satt" id="andra-satt">
+        <h3 id="andra-satt-h">Andra sätt att anmäla sig</h3>
+        <div class="routes">
+          <article class="route">
+            <span class="chip route-tag">Efter sista anmälningsdag</span>
+            <h3>Efteranmälan på plats</h3>
+            <p>Efteranmäl dig på plats tävlingsdagen, senast kl 09:30. Betala med <a href="#swish">Swish</a> eller jämnt i sedlar. Ta med ditt Vasa-ID.</p>
+          </article>
+          <article class="route">
+            <span class="chip chip-outline route-tag">I sista hand</span>
+            <h3>Mejla oss</h3>
+            <p>Fungerar inget av ovanstående? Mejla oss så hjälper vi dig.</p>
+            <p><span data-cms="mail"></span></p>
+          </article>
         </div>
-      </section>
+      </div>
     </div>
   </section>
 
@@ -388,7 +394,10 @@
         <p data-admin-only hidden><button class="btn btn-quiet btn-sm" type="button" data-action="new-year">+ Lägg till år</button></p>
       </div>
       <div class="history-grid">
-        <ol class="years" id="years" data-cms="years"></ol>
+        <div>
+          <ol class="years" id="years" data-cms="years"></ol>
+          <button class="btn btn-quiet years-more" type="button" id="years-more" hidden>Visa äldre år</button>
+        </div>
         <div class="side-col">
           <div class="side-cms" data-cms="history-side"></div>
           <section class="side-box">

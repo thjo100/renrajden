@@ -38,7 +38,12 @@ function applyPhase() {
   const cancelled = e.status === "cancelled";
   document.body.dataset.phase = phase;
   document.body.dataset.status = e.status;
-  const open = registrationState(e, pageDay()) === "open";
+  const reg = registrationState(e, pageDay()), open = reg === "open";
+  document.body.dataset.registration = reg;
+  // Efter sista anmälningsdag är efteranmälan på plats det som gäller, så den flyttas upp före de två stegen.
+  const steps = $("#steg"), other = $("#andra-satt"), late = reg === "closed";
+  if (late !== (other.nextElementSibling === steps)) late ? steps.before(other) : steps.after(other);
+  $("#andra-satt-h").textContent = late ? "Så anmäler du dig nu" : "Andra sätt att anmäla sig";
   $("#anmalan .pending").textContent = deadlineText(e, pageDay());
   $("#hero-note").hidden = !open;
   $("#hero-note").textContent = open ? `Anmäl dig senast ${fmtDate(e.deadline, { weekday: true, year: false })}.` : "";
@@ -168,6 +173,28 @@ function initDistances() {
   });
 }
 
+/* ---------- Resultatarkivet: de fyra översta åren visas, resten fälls ut med en knapp ---------- */
+// Utan JavaScript visas alla år. Hopfällningen ligger på sektionen, så att den överlever att listan ritas om.
+const YEARS_SHOWN = 4; // samma gräns som nth-child(n+5) i styles.css
+function initYears() {
+  const section = $("#resultat"), btn = $("#years-more");
+  const older = () => $$("#years > .year").slice(YEARS_SHOWN);
+  const label = () => {
+    const nums = older().map((li) => Number(li.dataset.year)).filter(Boolean);
+    btn.hidden = !nums.length || !("folded" in section.dataset);
+    if (nums.length) btn.textContent = `Visa äldre år (${Math.min(...nums)}–${Math.max(...nums)})`;
+  };
+  section.dataset.folded = "";
+  label();
+  onContent(label);
+  btn.addEventListener("click", () => {
+    delete section.dataset.folded;
+    btn.hidden = true;
+    const first = older()[0];
+    if (first) { first.setAttribute("tabindex", "-1"); first.focus({ preventScroll: true }); }
+  });
+}
+
 /* ---------- Packlista (bara i webbläsaren) ---------- */
 function initPacklist() {
   const key = "rr-pack-" + ev().date.slice(0, 4); // ny packlista varje år
@@ -189,4 +216,5 @@ export function initSite() {
   initToTop();
   initDistances();
   initPacklist();
+  initYears();
 }
