@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanContent, cleanEvent, cleanPartners, cleanYear, edition, ordinal, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
-import { fillHtml, renderSlots, renderHead, swishUrl, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
+import { deadlineText, registrationState, fillHtml, renderSlots, renderHead, swishUrl, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
 import { fromRest } from "../scripts/vite-cms.mjs";
 import { giftMail, giftSwish } from "../src/julklapp-mejl.js";
 import { DEFAULT_EVENT, DEFAULT_YEARS, DEFAULT_PARTNERS } from "../src/cms/defaults.js";
@@ -254,4 +254,23 @@ test("upplagan: ordningstal och var den står", () => {
   for (const f of ["index.html", "inbjudan.html", "julklapp.html"]) {
     assert.match(fillHtml(readFileSync(f, "utf8"), c), /<span data-cms="edition">11:e upplagan<\/span>/, f);
   }
+});
+
+test("raden under Anmälan följer dagen: öppen, stängd och avgjord", () => {
+  const e = withEvent({ date: "2027-01-30", deadline: "2027-01-24" }).event;
+  assert.equal(registrationState(e, "2027-01-24"), "open");
+  assert.equal(registrationState(e, "2027-01-25"), "closed");
+  assert.equal(registrationState(e, "2027-01-30"), "closed");
+  assert.equal(registrationState(e, "2027-01-31"), "over");
+  assert.match(deadlineText(e, "2026-12-25"), /^Sista anmälningsdag är söndag 24 januari 2027, om 30 dagar\./);
+  assert.match(deadlineText(e, "2027-01-23"), /alltså i morgon/);
+  assert.match(deadlineText(e, "2027-01-24"), /alltså i dag/);
+  assert.match(deadlineText(e, "2027-01-25"), /stängde söndag 24 januari 2027\. Nu gäller efteranmälan/);
+  assert.match(deadlineText(e, "2027-01-31"), /är avgjort/);
+  const cancelled = withEvent({ status: "cancelled" }).event;
+  assert.equal(registrationState(cancelled, "2027-01-01"), "");
+  assert.match(deadlineText(cancelled, "2027-01-01"), /inställt/);
+  const unknown = withEvent({ deadline: "" }).event;
+  assert.equal(registrationState(unknown, "2027-01-01"), "");
+  assert.match(deadlineText(unknown, "2027-01-01"), /publiceras här/);
 });

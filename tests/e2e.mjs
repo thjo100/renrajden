@@ -610,8 +610,26 @@ await step("mobil 360 px: ingen sidledsscroll och läget tävlingsdag fungerar",
   await p.waitForSelector(".news-card");
   assert((await p.evaluate(() => document.documentElement.scrollWidth)) <= 360, "sidledsscroll");
   assert((await p.textContent("#cta-1")) === "PM och tider", "fel knapptext på tävlingsdagen");
+  assert((await p.locator("#cta-1").boundingBox()).y < 780 - 48, "PM-knappen syns inte utan att scrolla på tävlingsdagen");
   await p.screenshot({ path: `${OUT}/mobil-tavlingsdag.png` });
   await p.close();
+});
+
+await step("startsidan visar anmälan till och med sista anmälningsdag, även i tävlingsveckan", async () => {
+  // Datumen sätts här, så att testet inte beror på vad admin sparade ovan.
+  const ref = db.doc("settings/event"), before = (await ref.get()).data();
+  await ref.update({ date: "2027-01-30", deadline: "2027-01-24" });
+  for (const [day, cta, note] of [["2027-01-24", "Så anmäler du dig", true], ["2027-01-25", "PM och tider", false]]) {
+    const p = await browser.newPage();
+    await p.clock.setFixedTime(new Date(day + "T12:00:00"));
+    await p.goto(BASE);
+    await p.waitForFunction(() => document.documentElement.dataset.cms === "db", null, { timeout: 10000 });
+    assert((await p.textContent("#cta-1")) === cta, `fel knapp ${day}`);
+    assert((await p.isVisible("#hero-note")) === note, `fel rad under knapparna ${day}`);
+    assert((await p.textContent("#anmalan .pending")).includes(note ? "alltså i dag" : "Föranmälan stängde"), `fel text under Anmälan ${day}`);
+    await p.close();
+  }
+  await ref.set(before);
 });
 
 await step("Till toppen syns längre ner och tar besökaren hela vägen upp", async () => {

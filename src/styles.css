@@ -84,7 +84,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 @media (min-width: 700px) { .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.ext::after { content: " ↗"; content: " ↗" / ""; font-family: var(--f-mono); font-size: .85em; }
+.ext::after { content: "\00a0↗"; content: "\00a0↗" / ""; font-family: var(--f-mono); font-size: .85em; }
 .news-links .ext::after { margin-left: .3em; }
 
 /* ---------- Skip link ---------- */
@@ -210,6 +210,8 @@ a:hover { text-decoration-thickness: 2px; }
 .hero-date { font: 700 var(--s-xl)/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; }
 .hero-lede { font-size: var(--s-lg); line-height: 1.45; max-width: 34ch; color: var(--hero-ink); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+@media (max-width: 480px) { .hero-cta { gap: .5rem; } .hero-cta .btn { padding-inline: 1rem; } }
+.hero-note { font-weight: 700; }
 
 /* Nummerlapp = nedräkning */
 .bib {
@@ -232,7 +234,12 @@ a:hover { text-decoration-thickness: 2px; }
 
 .bib { --focus: #0A2A52; }
 .bib-link { display: inline-block; margin-top: .375rem; font-weight: 700; color: #005DB9; }
-@media (max-width: 899px) { body[data-phase="raceweek"] .bib, body[data-phase="raceday"] .bib { order: -1; } }
+@media (max-width: 899px) { body[data-phase="raceweek"] .bib, body[data-phase="raceday"] .bib { order: -1; }
+  /* Knapparna (PM, startlista, liveresultat) direkt under nummerlappen, så att de syns utan att scrolla. */
+  body[data-phase="raceweek"] .hero-cta, body[data-phase="raceday"] .hero-cta { order: -2; }
+  body[data-phase="raceweek"] .hero-note, body[data-phase="raceday"] .hero-note { order: -1; }
+  body[data-phase="raceweek"] .hero-grid, body[data-phase="raceday"] .hero-grid { padding-top: 2rem; }
+}
 
 /* Senaste-remsa */
 .latest { background: var(--footer); color: #FFFFFF; }
@@ -298,6 +305,8 @@ a:hover { text-decoration-thickness: 2px; }
 .dist-stats dt { font: 600 .75rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .dist-stats dd { margin: .25rem 0 0; font: 800 1.75rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .dist-note { margin-top: 1rem; }
+.dist-cta { margin-top: 1.25rem; }
+body[data-phase="after"] .dist-cta { display: none; }
 
 /* För alla: välkommen i spåret */
 .welcome { list-style: none; margin: 0 0 2.5rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
@@ -389,7 +398,7 @@ a.swish-fee:active { background: var(--ice); }
 /* PM */
 .pm-grid { display: grid; gap: 2.5rem; }
 @media (min-width: 960px) { .pm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
-.timeline { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--red); }
+.timeline { list-style: none; margin: 0; padding: 0; align-self: start; border-left: 3px solid var(--red); }
 .timeline li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .75rem; padding: 0 0 1.25rem 1rem; position: relative; }
 .timeline li::before { content: ""; position: absolute; left: -9px; top: .35rem; width: 15px; height: 15px; border-radius: 50%; background: var(--surface); border: 3px solid var(--red); }
 .timeline time, .timeline .t { font: 600 var(--s-sm)/1.5 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--red-text); }
