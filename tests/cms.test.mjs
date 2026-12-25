@@ -4,9 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanContent, cleanEvent, cleanPartners, cleanYear, edition, ordinal, fmtDate, fmtKr, fmtNum, fmtTemp, formerNames, joinList, numWord, isDate, LIMITS } from "../src/cms/model.js";
-import { fillHtml, renderSlots, renderHead, swishUrl, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
+import { fillHtml, renderSlots, renderHead, SSFTA_LOGIN, winDist, winSex } from "../src/cms/render.js";
 import { fromRest } from "../scripts/vite-cms.mjs";
-import { giftMail, giftSwish } from "../src/julklapp-mejl.js";
 import { DEFAULT_EVENT, DEFAULT_YEARS, DEFAULT_PARTNERS } from "../src/cms/defaults.js";
 
 const defaults = () => cleanContent(null);
@@ -214,34 +213,13 @@ test("partnerna gäller oberoende av om årets lopp har sparats", () => {
 });
 
 
-test("julklappen: distansvalet, presentkortet och mejlet till arrangören", () => {
-  const html = fillHtml(readFileSync("julklapp.html", "utf8"), defaults());
-  assert.match(html, /<title>Ge bort en startplats på Renrajden 2027 – årets julklapp<\/title>/);
-  assert.equal((html.match(/name="gift-dist"/g) || []).length, DEFAULT_EVENT.distances.length);
-  assert.match(html, /data-cms="gift-km">42</);
-  assert.match(html, /data-cms="gift-when">Lördag 30 januari 2027 · Start 10:00</);
-
-  const e = withEvent({ email: "julklapp@example.com" }).event;
-  const m = giftMail(e, { dist: 1, to: "Anna Andersson", from: "Per", msg: "God jul!", info: "" });
-  assert.equal(m.subject, "Julklapp: startplats på Renrajden 2027 till Anna Andersson");
-  assert.match(m.body, /Distans: 21 km \(HD21\), 300 kr/);
-  assert.match(m.body, /Till, den som ska åka: Anna Andersson\r\n/);
-  assert.match(m.body, /Födelseår och klubb: vet inte/);
-  assert.match(m.body, /Hälsning på presentkortet:\r\nGod jul!/);
-  assert.ok(m.href.startsWith("mailto:julklapp@example.com?subject=Julklapp%3A%20"));
-  assert.equal(decodeURIComponent(m.href.split("&body=")[1]), m.body);
-  assert.match(m.body, /Betalat med Swish: 300 kr, märkt "RR julklapp - Anna Andersson"/);
-  const sw = giftSwish(e, { dist: 1, to: "Anna Andersson" });
-  assert.match(sw.href, /^https:\/\/app\.swish\.nu\/1\/p\/sw\/\?sw=1230489575&amt=300&cur=SEK&msg=RR%20julklapp%20-%20Anna%20Andersson&edit=msg&src=qr$/);
-  assert.equal(sw.href.replace(/msg=[^&]*/, "msg=X"), swishUrl(300).replace(/msg=[^&]*/, "msg=X"), "samma format som sajtens övriga Swish-länkar, som fungerar i appen");
-  assert.equal(giftSwish(e, { to: "Anna & Per 🎄 <3" }).msg, "RR julklapp - Anna Per 3", "tecken som Swish inte tillåter tas bort");
-  const ny = withEvent({ deadline: "2027-01-24", distances: [{ km: 30, laps: 3, classes: "HD30", fee: 444, lateFee: 555, note: "" }] }).event;
-  assert.equal(giftSwish(ny, { to: "A" }).fee, 444, "beloppet är föranmälningsavgiften i årets lopp");
-  assert.match(giftSwish(ny, { to: "A" }).href, /&amt=444&/);
-  assert.match(giftMail(ny, { to: "A", from: "B" }).body, /Distans: 30 km \(HD30\), 444 kr/);
-  assert.equal(giftSwish(e, { to: "" }).msg, "RR julklapp");
-  assert.ok(giftSwish(e, { to: "x".repeat(80) }).msg.length <= 50, "Swish tillåter högst 50 tecken i meddelandet");
-  assert.match(giftMail(e, { dist: 99 }).body, /Distans: 10,5 km/, "en distans som inte finns blir den sista");
+test("julklappen är slut: startsidan nämner den inte, och /julklapp hjälper den som har ett presentkort", () => {
+  assert.doesNotMatch(readFileSync("index.html", "utf8"), /julklapp|presentkort/i);
+  const html = fillHtml(readFileSync("julklapp.html", "utf8"), withEvent({ email: "test@example.com" }));
+  assert.match(html, /<title>Julklappen är slut för i år – Renrajden<\/title>/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /href="mailto:test@example\.com"/);
+  assert.doesNotMatch(html, /<form|app\.swish\.nu/);
 });
 
 test("upplagan: ordningstal och var den står", () => {
@@ -251,7 +229,7 @@ test("upplagan: ordningstal och var den står", () => {
   assert.equal(renderSlots(c).edition, "11:e upplagan");
   assert.match(renderSlots(c).years, /Lördag 30 januari, 11:e upplagan\./);
   assert.match(renderHead(c)["inv-description"], /den 11:e upplagan/);
-  for (const f of ["index.html", "inbjudan.html", "julklapp.html"]) {
+  for (const f of ["index.html", "inbjudan.html"]) {
     assert.match(fillHtml(readFileSync(f, "utf8"), c), /<span data-cms="edition">11:e upplagan<\/span>/, f);
   }
 });

@@ -75,8 +75,6 @@ npm run dev:emulator
 
 Öppna http://localhost:5173. Vid inloggning visar emulatorn ett låtsas-Google-fönster: välj **Add new account** och skriv adressen du gjorde till admin.
 
-Julklappsrutan på startsidan visas i november och december. Lägg till `?julklapp` i adressen för att se den andra tider.
-
 För att se lägena kring tävlingsdagen, lägg till `?lage=tavlingsvecka`, `?lage=tavlingsdag` eller `?lage=efter` i adressen.
 
 ## Bilder till Instagram
@@ -86,7 +84,6 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 - **Dagens**: ett inlägg (1080 × 1350) och en story (1080 × 1920) med nummerlappen och nedräkningen, upplagan ("11:e upplagan"), datum, plats och ett "Visste du?" som byts varje dag.
 - **Veckans karusell**: 3 eller 4 bilder (1080 × 1350) som ritas som ett enda panorama. Spåret med km-skyltarna och fotona går över skarvarna, så bilden hänger ihop när man sveper. Rutorna: nedräkningen med en stämpel för upplagan, distanserna, veckans nyhet (eller seedningen), anmälan. Efter loppet visas segrarna.
 - **Klipp ur filmen**: videoklipp på 5, 8 eller 10 sekunder, som Reels (9:16, 720 × 1280) eller inlägg (4:5, 864 × 1080). Utvalda scener ur filmen från 2024 med text över, och sist sajtens förstasida (sidhuvudet, heron med bågen, året, datumet, ingressen och nummerlappen) som flyger in och zoomar. Fem varianter: Starten, Drönaren, I spåret, Kämpaglöd och Snabbklipp. Scenerna och varianterna står i `SHOTS` och `CLIPS` i `src/sociala.js`. Klippen görs i webbläsaren (WebCodecs och mp4-muxer) som MP4 utan ljud, så att musik kan läggas till i Instagram. Ett klipp tar ungefär lika lång tid att göra som det är långt.
-- **Julklappen**: reklam för årets julklapp (`/julklapp`), ett inlägg och en story. Paketet från presentkortet med snöret, rosetten och nummerlappen, distanserna med avgift, "från"-priset och adressen renrajden.se/julklapp. I november och december står det också hur många dagar det är kvar till jul. Ritas i `src/sociala-julklapp.js`.
 - **Segrare**: segrarna genom åren ur resultatarkivet, en bild för 42 km och en för 21 km, som inlägg (en karusell på två bilder) och story. **Lista** har ett år per rad, senaste först, med herrar och damer i var sin kolumn. **Matris** har en ruta per år, äldst först. År utan tävling står kvar överstrukna, årets lopp är en röd rad eller ruta ("Vem vinner?"), och den som vunnit distansen flera gånger får en röd prick (förklaras i foten). Långa namn med mellannamn förkortas ("Samuel M. Nordlund") om de annars blir för små. Ritas i `src/sociala-segrare.js`.
 - **Foton från**: Blandat, Bilder eller Filmen 2024 (stillbilder ur filmen överst i Bilder, valda sekunder i `FILM` i `src/sociala.js`). **Andra foton** byter foton och dagens fakta. Välj ett annat **Datum** för att förbereda inlägg i förväg.
 - Varje bild har **Kopiera** (som PNG till urklipp) och **Ladda ner** (JPEG). **Ladda ner alla** tar hela satsen i rätt ordning, och på mobilen delar **Dela till Instagram…** alla bilder på en gång. Ett förslag till text med hashtaggar går att ändra och kopiera.
@@ -108,7 +105,6 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | `src/sociala.js` | Innehållet i bilderna till Instagram: nedräkning, lägen, veckans nyhet, dagens fakta, val av foton och stillbilder ur filmen, texten till inlägget |
 | `src/sociala-admin.js` | Adminknappen **Instagram**: ritar dagens inlägg (4:5) och story (9:16) och veckans karusell (3 eller 4 bilder som bildar ett panorama), med kopiera, ladda ner och dela |
 | `src/sociala-film.js` | Klippen ur filmen: scenerna, texten, förstasidan som flyger in och zoomar, och kodningen till MP4 |
-| `src/sociala-julklapp.js` | Reklamen för julklappen till Instagram (inlägg och story) |
 | `src/sociala-segrare.js` | Segrarna genom åren till Instagram: 42 och 21 km, som lista eller matris |
 | `src/sociala-rita.js` | Gemensamma ritverktyg för bilderna och klippen: färger, typsnitt, text, logga och nummerlappen |
 | `src/cms-admin.js` | Adminläget för årets lopp, resultatarkivet och partnerna |
@@ -122,9 +118,8 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | `src/ui.js` | Gemensamma hjälpfunktioner, toast och dialoger |
 | `src/styles.css` | All design |
 | `src/inbjudan.js`, `src/inbjudan.css` | Typsnitt, utskriftsknapp och A4-layout för inbjudan |
-| `julklapp.html` | Årets julklapp på `/julklapp`: ge bort en startplats. Besökaren väljer distans och skriver presentkortet, betalar med Swish (belopp och meddelande ifyllda på telefon, QR-kod på dator) och knappen gör ett färdigt mejl till e-postadressen i Årets lopp. Kortet går att skriva ut eller spara som PDF |
-| `src/julklapp.js`, `src/julklapp.css`, `src/julklapp-mejl.js` | Förhandsvisningen av presentkortet, kontrollen av fälten, utskriften och texten i mejlet |
-| `src/presentkort.css` | Presentkortet (paketet med snöre, rosett och nummerlapp). Används på `/julklapp` och i julklappsrutan på startsidan, som visas i november och december (`applyGift` i `src/site.js`, förhandsvisa med `?julklapp`) |
+| `julklapp.html` | `/julklapp` när julklappen är slut: vart man vänder sig om man har köpt eller fått ett presentkort. Länkas inte från sajten och har `noindex` |
+| `src/julklapp.js`, `src/julklapp.css` | Typsnitt, stil och färskt innehåll (e-postadressen) för `/julklapp` |
 | `public/grafik/` | OK Renens logotyp (`okrenen-logo`, `-vit` och `-vit-rod`, som SVG och PNG), renhuvudet (`okrenen-ren`), originalet `okrenen-logoark.pdf` och Swish-QR-koden (`swish-qr.png` som den levererades, `swish-qr-kod.png` beskuren för sajten och inbjudan). Allt nås också på renrajden.se/grafik/ |
 | `public/bilder/` | Bilderna från gamla bloggen, en mapp per kategori (`foton`, `affischer`, `banor`, `sponsorer`, `seedning`), miniatyrer i `mini/` och listan `bilder.json` (fil, miniatyr, kategori, år, titel, mått). Listan visas tills en admin har sparat något i Bilder. Då kopieras den till samlingen `media`, och därefter läggs nya bilder in från adminläget, inte här |
 | `public/video/` | Filmen från Renrajden 2024 (720p) och dess stillbild |
@@ -159,7 +154,7 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | Lägga in årets resultat | Logga in som admin, gå till Resultat och välj **Lägg in resultat** på årets lopp |
 | Lägga till, ändra eller ta bort ett äldre år | Resultat → **+ Lägg till år**, eller **Redigera** och **Ta bort** vid året |
 | Ändra övrig text, PM eller inbjudans fasta text | `index.html` och `inbjudan.html` |
-| Ändra texten om julklappen, eller när rutan på startsidan visas | `julklapp.html` och rutan `#julklapp` i `index.html`. Mejlets text står i `src/julklapp-mejl.js`, och månaderna i `applyGift` i `src/site.js` |
+| Ta tillbaka julklappen (rutan på startsidan, presentkortet på `/julklapp` och Instagram-reklamen) | Den togs bort efter julen 2026. Allt finns i commit `386a84b`. Kontrollera Swish, avgifter och texter innan den visas igen |
 | Ändra färger eller layout | `src/styles.css` (färgerna är variabler överst) och färgerna överst i `src/inbjudan.css`. De utgår från OK Renens Renenblå `#005DB9` och Renenröd `#E12627` |
 | Byta Swishnummer | `SWISH_NUMBER` och `SWISH_DISPLAY` i `src/cms/render.js` (avgiftsraderna och numret i Swish-rutan), QR-kodens alt-text och PM-punkten i `index.html`, foten i `inbjudan.html` (numret och länken till Swish-appen) och bilden `public/grafik/swish-qr-kod.png`. I inbjudan är QR-koden ritad som vektor ur bilden, så den ritningen måste också göras om |
 | Lägga till en nyhetsetikett | Samma lista på tre ställen, se nedan |
@@ -249,7 +244,7 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 - **Årets lopp, resultatarkivet och partnerna** står inte i `index.html` och `inbjudan.html`. Där finns tomma platser, `<dl data-cms="facts"></dl>` och `{{cms:title}}`. När sajten byggs hämtar `scripts/vite-cms.mjs` innehållet från Firestore och fyller platserna, så att sidan fungerar utan JavaScript och sökmotorer ser rätt datum. I webbläsaren hämtar `src/cms/runtime.js` det senaste och ritar om det som ändrats. Platserna måste vara tomma i källfilen, annars stoppas bygget.
 - **Första sparningen** i adminläget kopierar standardinnehållet (`src/cms/defaults.js`) till Firestore i samma batch, så att inget år försvinner. Därefter är det Firestore som gäller, och `defaults.js` används bara om Firestore saknar innehållet.
 - **Rutan Segrare i arkivet** är en tabell med ett år per rad och herrar och damer i var sin kolumn. Klassens första bokstav avgör kolumnen (H eller D, `winSex` i `src/cms/render.js`). En segrare vars klass inte börjar med H eller D får en egen rad över båda kolumnerna.
-- **Upplagan** ("11:e upplagan") räknas fram ur resultatarkivet: antalet genomförda år före årets lopp, plus ett (`edition` i `src/cms/model.js`). Inställda år räknas inte. Arkivet börjar 2013, som räknas som första loppet, så 2027 blir den 11:e upplagan. Läggs ett äldre år till i arkivet ändras numret av sig självt. Upplagan står i platsen `data-cms="edition"` (startsidans hero, inbjudan och julklappssidan), i årets rad överst i arkivet, i beskrivningarna för sökmotorer och delningar, på bilderna och klippen till Instagram (dagens bild, veckans omslag, hörnet och slutaffischen i klippen) och i texterna till inläggen.
+- **Upplagan** ("11:e upplagan") räknas fram ur resultatarkivet: antalet genomförda år före årets lopp, plus ett (`edition` i `src/cms/model.js`). Inställda år räknas inte. Arkivet börjar 2013, som räknas som första loppet, så 2027 blir den 11:e upplagan. Läggs ett äldre år till i arkivet ändras numret av sig självt. Upplagan står i platsen `data-cms="edition"` (startsidans hero och inbjudan), i årets rad överst i arkivet, i beskrivningarna för sökmotorer och delningar, på bilderna och klippen till Instagram (dagens bild, veckans omslag, hörnet och slutaffischen i klippen) och i texterna till inläggen.
 - **Segrarna på 21 km** är dolda i arkivet tills besökaren kryssar i *21 km* ovanför listan. Filtret är ren CSS (`#vis-42`, `#vis-21` i `index.html`). Vilken grupp en segrare hör till avgörs av den största siffran i klassen (`winDist` i `src/cms/render.js`): under 30 blir 21 km (H21, D20, H22), annars 42 km (H42, D40, "42 km").
 - **Gränserna** för årets lopp, resultatarkivet och partnerna finns på två ställen som måste stämma överens: `LIMITS` i `src/cms/model.js` och `validEvent`/`validYear`/`validPartners` i `firestore.rules`.
 - **Reglerna får utvärdera högst 1000 uttryck per skrivning.** Listor kontrolleras position för position, så varje post kostar. En partner kostar cirka 60 uttryck och gränsen nås vid 17 partners, därför är taket 12. Höjs ett tak för en lista: lägg till ett test i `tests/rules.test.mjs` som sparar en full lista.
