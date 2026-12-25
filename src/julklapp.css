@@ -6,5 +6,5 @@
 .g-ended-list { display: grid; gap: 1.75rem; max-width: 60rem; }
 @media (min-width: 800px) { .g-ended-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; } }
 .g-ended-list section { display: grid; gap: .5rem; align-content: start; border-top: 3px solid var(--red); padding-top: 1rem; }
-.g-ended-list h2 { font: 800 var(--s-xl)/1.15 var(--f-display); letter-spacing: .02em; }
+.g-ended .g-ended-list h2 { font: 800 var(--s-xl)/1.15 var(--f-display); letter-spacing: .02em; }
 .gift-page .site-footer .footer-brand { margin-bottom: 0; }
