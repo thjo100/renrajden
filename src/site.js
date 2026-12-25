@@ -3,7 +3,8 @@
 // årets lopp (src/cms/), och allt räknas om när innehållet uppdateras.
 import { $, $$, el, store } from "./ui.js";
 import { getContent, onContent } from "./cms/runtime.js";
-import { distanceSummary } from "./cms/render.js";
+import { deadlineText, distanceSummary, registrationState } from "./cms/render.js";
+import { fmtDate, fmtKr } from "./cms/model.js";
 
 const ev = () => getContent().event;
 
@@ -25,26 +26,36 @@ function setLink(a, text, href) {
   if (external) { a.target = "_blank"; a.rel = "noopener"; }
 }
 
+const preview = PREVIEW[new URLSearchParams(location.search).get("lage")];
+const daysToRace = () => (preview ? preview[1] : daysLeft());
+// Dagens datum (ÅÅÅÅ-MM-DD) så som sidan ser det, även i förhandsvisningen.
+const pageDay = () => new Date(Date.parse(ev().date) - daysToRace() * 86400000).toISOString().slice(0, 10);
+
 function applyPhase() {
   const e = ev();
-  const preview = PREVIEW[new URLSearchParams(location.search).get("lage")];
-  const d = preview ? preview[1] : daysLeft();
+  const d = daysToRace();
   const phase = preview ? preview[0] : phaseFor(d);
   const cancelled = e.status === "cancelled";
   document.body.dataset.phase = phase;
   document.body.dataset.status = e.status;
+  const open = registrationState(e, pageDay()) === "open";
+  $("#anmalan .pending").textContent = deadlineText(e, pageDay());
+  $("#hero-note").hidden = !open;
+  $("#hero-note").textContent = open ? `Anmäl dig senast ${fmtDate(e.deadline, { weekday: true, year: false })}.` : "";
   const num = $("#count-num"), label = $("#count-label"), link = $("#count-link");
   link.hidden = true;
   setLink(link, "Se resultaten", "#resultat");
   if (cancelled) { num.textContent = "–"; label.textContent = "Loppet är inställt"; setLink(link, "Läs mer under Nyheter", "#nyheter"); link.hidden = false; }
   else if (d > 1) { num.textContent = d; label.textContent = "dagar kvar till start"; }
   else if (d === 1) { num.textContent = "1"; label.textContent = "dag kvar till start"; }
-  else if (d === 0) { num.textContent = "0"; label.textContent = "Tävlingsdag! Tider finns i PM"; setLink(link, "Efteranmälan och Swish", "#swish"); link.hidden = false; }
+  else if (d === 0) { num.textContent = e.startTime; label.textContent = "Tävlingsdag! Start i dag"; setLink(link, "Efteranmälan och Swish", "#swish"); link.hidden = false; }
   else { num.textContent = "✓"; label.textContent = "Loppet är kört"; link.hidden = false; }
   const c1 = $("#cta-1"), c2 = $("#cta-2");
   if (cancelled) { setLink(c1, "Senaste nytt", "#nyheter"); setLink(c2, "Resultat", "#resultat"); }
   else if (phase === "before") { setLink(c1, "Så anmäler du dig", "#anmalan"); setLink(c2, "Senaste nytt", "#nyheter"); }
   else if (phase === "after") { setLink(c1, "Resultat", "#resultat"); setLink(c2, "Senaste nytt", "#nyheter"); }
+  // Sista anmälningsdagarna kan ligga i tävlingsveckan. Då är anmälan fortfarande viktigast.
+  else if (open) { setLink(c1, "Så anmäler du dig", "#anmalan"); setLink(c2, "PM och tider", "#pm"); }
   else {
     setLink(c1, "PM och tider", "#pm");
     // Tävlingsdagen: liveresultat i första hand. Veckan före: startlistan i första hand.
@@ -135,6 +146,10 @@ function showDistance(i) {
   $("#ds-hm").textContent = "ca " + d.laps * e.climbPerLap;
   $("#ds-water").textContent = d.laps * e.waterPerLap;
   $("#ds-prize").textContent = d.note;
+  // När föranmälan har stängt är det efteranmälningsavgiften som gäller.
+  const late = registrationState(e, pageDay()) === "closed";
+  $("#ds-fee-label").textContent = late ? "Efteranmälan" : "Avgift";
+  $("#ds-fee").textContent = fmtKr(late ? d.lateFee : d.fee);
   return d;
 }
 function initDistances() {
@@ -144,6 +159,7 @@ function initDistances() {
     const d = showDistance(Number(r.value));
     if (d) $("#dist-live").textContent = distanceSummary(ev(), d);
   });
+  showDistance(distIdx);
   // Efter en uppdatering: behåll besökarens val om distansen finns kvar.
   onContent((c) => {
     if (distIdx >= c.event.distances.length) distIdx = 0;

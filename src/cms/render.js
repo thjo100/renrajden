@@ -22,7 +22,7 @@ const cancelled = (e) => e.status === "cancelled";
 
 /** Texten som läses upp när någon väljer distans. Används också av src/site.js. */
 export function distanceSummary(e, d) {
-  return `${fmtNum(d.km)} km: ${d.laps} varv, cirka ${d.laps * e.climbPerLap} höjdmeter och ${d.laps * e.waterPerLap} vätskekontroller.${d.note ? " " + d.note : ""}`;
+  return `${fmtNum(d.km)} km: ${d.laps} varv, cirka ${d.laps * e.climbPerLap} höjdmeter och ${d.laps * e.waterPerLap} vätskekontroller. Avgift ${fmtKr(d.fee)}, efteranmälan ${fmtKr(d.lateFee)}.${d.note ? " " + d.note : ""}`;
 }
 
 /* ---------- Platser på startsidan ---------- */
@@ -52,14 +52,41 @@ function dist(e) {
     + `<div><div class="laps" aria-hidden="true">${laps}</div>`
     + `<dl class="dist-stats" id="dist-stats"><div><dt>Varv</dt><dd id="ds-laps">${first.laps}</dd></div>`
     + `<div><dt>Höjdmeter</dt><dd id="ds-hm">ca ${first.laps * e.climbPerLap}</dd></div>`
-    + `<div><dt>Vätskekontroller</dt><dd id="ds-water">${first.laps * e.waterPerLap}</dd></div></dl>`
-    + `<p class="note dist-note" id="ds-prize">${esc(first.note)}</p><p class="sr-only" id="dist-live" aria-live="polite"></p></div>`;
+    + `<div><dt>Vätskekontroller</dt><dd id="ds-water">${first.laps * e.waterPerLap}</dd></div>`
+    + `<div><dt id="ds-fee-label">Avgift</dt><dd id="ds-fee">${esc(fmtKr(first.fee))}</dd></div></dl>`
+    + `<p class="note dist-note" id="ds-prize">${esc(first.note)}</p><p class="sr-only" id="dist-live" aria-live="polite"></p>`
+    + (cancelled(e) ? "" : `<p class="dist-cta"><a class="btn btn-primary" href="#anmalan">Så anmäler du dig</a></p>`) + `</div>`;
 }
 
 function deadline(e) {
   if (cancelled(e)) return `Renrajden ${year(e)} är inställt. Läs mer under Nyheter.`;
   if (!e.deadline) return "Sista anmälningsdag publiceras här när anmälan öppnar.";
   return `Sista anmälningsdag är ${esc(fmtDate(e.deadline, { weekday: true }))}. Därefter gäller efteranmälan.`;
+}
+
+/**
+ * Läget för föranmälan en viss dag (ÅÅÅÅ-MM-DD): "open" till och med sista anmälningsdag, "closed" till och med
+ * tävlingsdagen och "over" efter loppet. Tom sträng om loppet är inställt eller sista anmälningsdag saknas.
+ */
+export function registrationState(e, today) {
+  if (cancelled(e) || !e.deadline) return "";
+  if (today > e.date) return "over";
+  return today > e.deadline ? "closed" : "open";
+}
+
+/** Raden överst under Anmälan, räknad för en viss dag. Ren text. Bygget använder deadline(), som inte beror på dagen. */
+export function deadlineText(e, today) {
+  const day = fmtDate(e.deadline, { weekday: true });
+  switch (registrationState(e, today)) {
+    case "over": return `Renrajden ${year(e)} är avgjort. Sista anmälningsdag var ${day}.`;
+    case "closed": return `Föranmälan stängde ${day}. Nu gäller efteranmälan på plats tävlingsdagen.`;
+    case "open": {
+      const n = Math.round((Date.parse(e.deadline) - Date.parse(today)) / 86400000);
+      const left = n === 0 ? "alltså i dag" : n === 1 ? "alltså i morgon" : `om ${n} dagar`;
+      return `Sista anmälningsdag är ${day}, ${left}. Därefter gäller efteranmälan.`;
+    }
+    default: return deadline(e);
+  }
 }
 
 // Swish-länk med OK Renens nummer, beloppet och "RR - " ifyllt. Meddelandet går att ändra, beloppet inte.

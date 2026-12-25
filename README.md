@@ -77,6 +77,8 @@ npm run dev:emulator
 
 För att se lägena kring tävlingsdagen, lägg till `?lage=tavlingsvecka`, `?lage=tavlingsdag` eller `?lage=efter` i adressen.
 
+Så länge föranmälan är öppen leder den första knappen till anmälan, även i tävlingsveckan. Efter **Sista anmälningsdag** byter knappen, raden under Anmälan och avgiften i distansväljaren till efteranmälan av sig själva.
+
 ## Bilder till Instagram
 
 Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt: bilderna läggs upp för hand på OK Renens Instagram.
