@@ -10,8 +10,6 @@ import { winDist, winSex } from "./cms/render.js";
 export const SIZES = { post: [1080, 1350], story: [1080, 1920] };
 export const SLIDE_COUNTS = [3, 4];
 export const HASHTAGS = "#renrajden #okrenen #vasaloppet #seedning #längdskidor #klassiskt #långlopp #luleå #ormberget";
-export const GIFT_HASHTAGS = "#julklapp #julklappstips #renrajden #okrenen #längdskidor #långlopp #luleå #ormberget";
-export const GIFT_URL = "renrajden.se/julklapp";
 
 /* ---------- Datum ---------- */
 const dayNum = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
@@ -216,9 +214,8 @@ export function plan({ event: e, years = [], news = [], today, round = 0 }) {
     today, round,
     seed: `${today}/${round}`,
   };
-  p.gift = giftPlan(e, today);
   p.history = winnerHistory(e, years);
-  p.caption = { day: dayCaption(p, e), week: weekCaption(p, e), clip: clipCaption(p), gift: giftCaption(p), history: historyCaption(p) };
+  p.caption = { day: dayCaption(p, e), week: weekCaption(p, e), clip: clipCaption(p), history: historyCaption(p) };
   return p;
 }
 
@@ -265,37 +262,6 @@ export const clipName = (p, clip, format, ext = "mp4") => `renrajden-${p.today}-
 /** Filnamn, till exempel renrajden-2026-11-29-inlagg.jpg eller renrajden-vecka-48-2av4.jpg */
 export const fileName = (p, kind, i = 0, n = 1) =>
   kind === "slide" ? `renrajden-vecka-${p.week.no}-${i + 1}av${n}.jpg` : `renrajden-${p.today}-${kind === "post" ? "inlagg" : "story"}.jpg`;
-
-/* ---------- Årets julklapp: reklam för presentkortet (/julklapp) ---------- */
-/** Dagar kvar till julafton, eller null efter julafton (och före november, då julklappen inte gäller än). */
-export function daysToChristmas(today) {
-  const y = Number(today.slice(0, 4)), d = daysBetween(today, `${y}-12-24`);
-  return d >= 0 && d <= 60 ? d : null;
-}
-
-/** Vad som står på reklamen för julklappen: distanserna med avgift, billigaste priset och dagar till jul. */
-export function giftPlan(e, today) {
-  const dists = e.distances.map((d) => ({ km: fmtNum(d.km), laps: d.laps, classes: d.classes, fee: fmtKr(d.fee) }));
-  const toXmas = daysToChristmas(today);
-  return {
-    dists,
-    from: fmtKr(Math.min(...e.distances.map((d) => d.fee))),
-    longest: dists[e.distances.reduce((best, d, i) => (d.km > e.distances[best].km ? i : best), 0)],
-    toXmas,
-    xmas: toXmas == null ? "" : toXmas === 0 ? "Idag är det julafton" : toXmas === 1 ? "1 dag till jul" : `${toXmas} dagar till jul`,
-    url: GIFT_URL,
-  };
-}
-
-function giftCaption(p) {
-  const g = p.gift;
-  if (p.phase === "cancelled") return `Renrajden ${p.year} är inställt, så i år blir det ingen startplats i julklapp. Läs mer på renrajden.se.\n\n${HASHTAGS}`;
-  const xmas = g.toXmas == null ? "" : g.toXmas === 0 ? " Det hinns fortfarande i dag!" : ` ${cap(g.xmas)}, och presentkortet är klart på en minut.`;
-  return `🎁 Årets julklapp: en startplats på Renrajden ${p.year}!\n\n`
-    + `Ge bort ${joinList(g.dists.map((d) => d.km), "eller")} km klassiskt på Ormberget, ${p.dateLines[0].toLowerCase()}. `
-    + `Välj distans, skriv kortet, betala med Swish och lägg presentkortet under granen. Från ${g.from}.${xmas}\n\n`
-    + `Gör presentkortet på ${g.url} (länk i bion) ⛷️🎄\n\n${GIFT_HASHTAGS}`;
-}
 
 /* ---------- Segrarna genom åren (resultatarkivet), 42 km och 21 km ---------- */
 export const HISTORY_DISTS = [["42", "42 km"], ["21", "21 km"]];
@@ -355,6 +321,6 @@ function historyCaption(p) {
     + (champs ? `\n\n${champs}` : "") + next + `\n\nAlla resultat finns på renrajden.se (länk i bion)\n\n${HASHTAGS}`;
 }
 
-/** Filnamn för julklappen och segrarna: renrajden-julklapp-inlagg.jpg, renrajden-segrare-42-lista-story.jpg */
+/** Filnamn för segrarna: renrajden-segrare-42-lista-story.jpg */
 export const extraName = (kind, format, dist = "", view = "") =>
   `renrajden-${kind}${dist ? "-" + dist : ""}${view ? "-" + (view === "list" ? "lista" : "matris") : ""}-${format === "story" ? "story" : "inlagg"}.jpg`;

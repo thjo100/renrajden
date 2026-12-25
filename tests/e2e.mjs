@@ -541,12 +541,6 @@ await step("admin tar fram dagens och veckans bilder och ett klipp till Instagra
   await ready(3);
   assert(await p.evaluate(() => { const d = document.querySelector("#sociala-dialog"); return d.scrollWidth <= d.clientWidth; }), "dialogen scrollar i sidled");
   await p.screenshot({ path: `${OUT}/instagram-mobil.png` });
-  // Reklam för julklappen: inlägg och story
-  await p.click("#sociala-dialog >> text=Julklappen");
-  await ready(2);
-  assert((await sizes()).join() === "1080x1350,1080x1920", "julklappens bilder har fel storlek: " + (await sizes()).join());
-  assert((await p.inputValue("#so-caption")).includes("renrajden.se/julklapp"), "texten om julklappen saknar adressen");
-  assert(await p.locator("#so-photos").isHidden(), "fotovalet syns för julklappen");
   // Segrarna genom åren: 42 och 21 km som inlägg och story, som lista och som matris
   await p.click("#sociala-dialog >> text=Segrare");
   await ready(4);
@@ -677,32 +671,18 @@ await step("inbjudan nås från startsidan och ryms på en utskriven A4-sida", a
   await p.close();
 });
 
-await step("julklappen: rutan på startsidan leder till presentkortet, som blir ett mejl och ryms på en sida", async () => {
+await step("julklappen är slut: ingen ruta på startsidan, och /julklapp visar vart man vänder sig", async () => {
   const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await p.goto(BASE + "?julklapp");
-  await p.click('#julklapp a.btn[href="/julklapp"]');
-  await p.waitForSelector("#gift-form");
-  await p.click("#gift-send");
-  assert((await p.getAttribute("#gift-to", "aria-invalid")) === "true", "Till saknas men markeras inte");
-  assert((await p.evaluate(() => document.activeElement.id)) === "gift-to", "fokus hamnar inte på Till");
-  await p.fill("#gift-to", "Anna Andersson");
-  await p.fill("#gift-from", "Per");
-  await p.fill("#gift-msg", "God jul!");
-  await p.locator(".gd").nth(1).click();
-  assert((await p.textContent("#gc-to")) === "Anna Andersson", "kortet visar inte mottagaren");
-  assert((await p.textContent("#gc-msg")) === "God jul!", "kortet visar inte hälsningen");
-  const href = await p.getAttribute("#gift-send", "href");
-  assert(/^mailto:[^?]+\?subject=Julklapp/.test(href), "knappen är ingen mailto-länk");
-  assert(decodeURIComponent(href).includes("Anna Andersson"), "mejlet saknar mottagaren");
-  const kmSecond = await p.locator('.gd input').nth(1).evaluate((r) => r.closest(".gd").querySelector(".gd-km b").textContent);
-  assert((await p.textContent("#gc-km")) === kmSecond, "kortet visar inte vald distans");
-  await p.evaluate(() => document.fonts.ready);
-  const pageCount = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
-  const pages = pageCount(await p.pdf({ preferCSSPageSize: true, printBackground: true }));
-  assert(pages === 1, `presentkortet blir ${pages} sidor vid utskrift`);
+  assert((await p.locator('#julklapp, a[href*="julklapp"]').count()) === 0, "startsidan har kvar julklappen");
+  await p.goto(BASE + "julklapp.html");
+  assert((await p.textContent("h1")) === "Julklappen är slut för i år", "sidan säger inte att julklappen är slut");
+  assert((await p.locator('main a[href^="mailto:"]').count()) === 2, "e-postadressen saknas");
   await p.screenshot({ path: `${OUT}/julklapp.png`, fullPage: true });
   await p.setViewportSize({ width: 360, height: 780 });
   assert((await p.evaluate(() => document.documentElement.scrollWidth)) <= 360, "sidledsscroll på mobil");
+  await p.click('main a[href="/#anmalan"]');
+  await p.waitForSelector("#anmalan");
   await p.close();
 });
 

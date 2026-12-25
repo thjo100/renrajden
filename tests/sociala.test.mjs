@@ -129,21 +129,6 @@ test("upplagan: 2027 är den 11:e, räknat ur arkivet", () => {
   assert.equal(plan({ ...base, years: more, today: "2026-11-30" }).edition, 12);
 });
 
-test("julklappen: avgifterna, dagar till jul och texten", () => {
-  const p = plan({ ...base, today: "2026-11-30" });
-  assert.deepEqual(p.gift.dists.map((d) => `${d.km}:${d.fee}`), ["42:500 kr", "21:300 kr", "10,5:200 kr"]);
-  assert.equal(p.gift.longest.km, "42");
-  assert.equal(p.gift.from, "200 kr");
-  assert.equal(p.gift.xmas, "24 dagar till jul");
-  assert.equal(plan({ ...base, today: "2026-12-23" }).gift.xmas, "1 dag till jul");
-  assert.equal(plan({ ...base, today: "2026-12-24" }).gift.xmas, "Idag är det julafton");
-  assert.equal(plan({ ...base, today: "2026-12-27" }).gift.toXmas, null);
-  assert.match(p.caption.gift, /^🎁 Årets julklapp: en startplats på Renrajden 2027!/);
-  assert.match(p.caption.gift, /renrajden\.se\/julklapp/);
-  assert.match(p.caption.gift, /#julklapp/);
-  assert.match(plan({ ...base, event: { ...c.event, status: "cancelled" }, today: "2026-12-01" }).caption.gift, /inställt/);
-});
-
 test("segrarna genom åren: 42 och 21 km, år utan tävling och årets lopp", async () => {
   const { extraName } = await import("../src/sociala.js");
   const p = plan({ ...base, today: "2026-11-30" });
@@ -168,6 +153,5 @@ test("segrarna genom åren: 42 och 21 km, år utan tävling och årets lopp", as
   // När resultatet för året lagts in kommer det inte med som "next"
   const done = [{ year: 2027, status: "held", winners: [{ class: "H42", names: "A" }] }, ...c.years];
   assert.equal(plan({ ...base, years: done, today: "2027-02-02" }).history[42].rows.at(-1).kind, "held");
-  assert.equal(extraName("julklapp", "post"), "renrajden-julklapp-inlagg.jpg");
   assert.equal(extraName("segrare", "story", "42", "matrix"), "renrajden-segrare-42-matris-story.jpg");
 });
