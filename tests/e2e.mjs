@@ -627,9 +627,24 @@ await step("startsidan visar anmälan till och med sista anmälningsdag, även i
     assert((await p.textContent("#cta-1")) === cta, `fel knapp ${day}`);
     assert((await p.isVisible("#hero-note")) === note, `fel rad under knapparna ${day}`);
     assert((await p.textContent("#anmalan .pending")).includes(note ? "alltså i dag" : "Föranmälan stängde"), `fel text under Anmälan ${day}`);
+    const lateFirst = await p.evaluate(() => !!(document.querySelector("#andra-satt").compareDocumentPosition(document.querySelector("#steg")) & Node.DOCUMENT_POSITION_FOLLOWING));
+    assert(lateFirst === !note, `fel ordning mellan efteranmälan och stegen ${day}`);
+    assert((await p.isVisible("#steg-1")) === note, `steget för SSF TA ${day}`);
     await p.close();
   }
   await ref.set(before);
+});
+
+await step("äldre år i resultatarkivet fälls ut med knappen", async () => {
+  const p = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  await p.goto(BASE);
+  await p.waitForFunction(() => document.documentElement.dataset.cms === "db", null, { timeout: 10000 });
+  assert(await p.locator('#years > li[data-year="2013"]').isHidden(), "2013 syns innan knappen tryckts");
+  await p.click("#years-more");
+  assert(await p.locator('#years > li[data-year="2013"]').isVisible(), "2013 syns inte efter knappen");
+  assert(await p.locator("#years-more").isHidden(), "knappen ligger kvar");
+  assert(await p.evaluate(() => document.activeElement === document.querySelectorAll("#years > li")[4]), "fokus hamnar inte på första utfällda året");
+  await p.close();
 });
 
 await step("Till toppen syns längre ner och tar besökaren hela vägen upp", async () => {
