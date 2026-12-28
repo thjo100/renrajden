@@ -421,12 +421,8 @@ a.swish-fee:active { background: var(--ice); }
 .know > section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
 .know h3 { font-size: var(--s-lg); margin-bottom: .625rem; }
 .know ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .375rem; font-size: var(--s-sm); }
-.packlist { margin-top: 2rem; background: var(--ice); border-radius: var(--radius); padding: 1.5rem; }
-.packlist-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: baseline; margin-bottom: 1rem; }
-.packlist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 .check { display: flex; gap: .75rem; align-items: flex-start; padding: .5rem 0; cursor: pointer; font-size: var(--s-sm); }
 .check input { flex: none; width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--red); }
-.check input:checked + span { text-decoration: line-through; color: var(--muted); }
 
 /* Bana & före */
 .two { display: grid; gap: 2.5rem; }

@@ -98,7 +98,7 @@ Inloggad admin väljer **Instagram** i adminraden. Inget publiceras automatiskt:
 | `index.html` | Sidans struktur och den fasta texten (För alla, PM, seedning, kontakt). Årets lopp, resultatarkivet och partnerna är tomma platser, se nedan |
 | `inbjudan.html` | Inbjudan till årets lopp som ett utskrivbart A4-ark, på `/inbjudan` |
 | `src/main.js` | Ingång. Laddar CSS, typsnitt, nyheter, årets lopp och (vid behov) admin |
-| `src/site.js` | Nedräkning, lägen, meny, km-mätare, distansväljare, packlista |
+| `src/site.js` | Nedräkning, lägen, meny, km-mätare, distansväljare |
 | `src/news.js` | Hämtar och visar nyheter |
 | `src/bilder.js` | Bildsektionen: filmen, val av kategori, rutnät och helskärmsvisning av bilder och filmer. Hämtar bilderna från Firestore när besökaren närmar sig Bilder |
 | `src/media.js` | Datamodellen för bilder och filmer: kategorier, gränser, sortering och adresser till filerna |

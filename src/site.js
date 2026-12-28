@@ -1,7 +1,7 @@
-// Sidans interaktivitet som inte kräver Firebase: lägen kring tävlingsdagen, meny, km-mätare,
-// distansväljare och packlista. Datum, distanser och länkar kommer från
+// Sidans interaktivitet som inte kräver Firebase: lägen kring tävlingsdagen, meny, km-mätare
+// och distansväljare. Datum, distanser och länkar kommer från
 // årets lopp (src/cms/), och allt räknas om när innehållet uppdateras.
-import { $, $$, el, store } from "./ui.js";
+import { $, $$, el } from "./ui.js";
 import { getContent, onContent } from "./cms/runtime.js";
 import { deadlineText, distanceSummary, registrationState } from "./cms/render.js";
 import { fmtDate, fmtKr } from "./cms/model.js";
@@ -195,19 +195,6 @@ function initYears() {
   });
 }
 
-/* ---------- Packlista (bara i webbläsaren) ---------- */
-function initPacklist() {
-  const key = "rr-pack-" + ev().date.slice(0, 4); // ny packlista varje år
-  const state = store.get(key) || {};
-  const boxes = $$("#packlist input");
-  const count = () => { $("#pack-count").textContent = `${boxes.filter((b) => b.checked).length} av ${boxes.length} packat`; };
-  boxes.forEach((b) => {
-    b.checked = !!state[b.id];
-    b.addEventListener("change", () => { state[b.id] = b.checked; store.set(key, state); count(); });
-  });
-  count();
-}
-
 export function initSite() {
   applyPhase();
   onContent(applyPhase);
@@ -215,6 +202,5 @@ export function initSite() {
   initRail();
   initToTop();
   initDistances();
-  initPacklist();
   initYears();
 }
